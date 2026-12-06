@@ -1,0 +1,475 @@
+{
+  "title": "Stasheff associahedron K_5 (five ordered inputs)",
+  "convention": "Stasheff K_5: dimension 3; vertices are full parenthesizations of five ordered inputs a,b,c,d,e. Equivalent to triangulations of a convex hexagon. In Loday's dimension-indexed convention, the same realization is K_3.",
+  "vertex_coordinate_rule": "For each internal node in inorder order, x_i = (# leaves in left subtree) * (# leaves in right subtree). There are four coordinates, all points lie in x1+x2+x3+x4=10; first three give an affine 3D chart.",
+  "counts": {
+    "vertices": 14,
+    "edges": 21,
+    "facets": 9,
+    "facet_sizes": {
+      "4": 3,
+      "5": 6
+    },
+    "affine_dimension": 3,
+    "degree_distribution": {
+      "3": 14
+    }
+  },
+  "vertices": [
+    {
+      "id": "v01",
+      "parenthesization": "(a(b(c(de))))",
+      "loday_coordinates": [
+        4,
+        3,
+        2,
+        1
+      ],
+      "affine_3d_coordinates": [
+        4.0,
+        3.0,
+        2.0
+      ]
+    },
+    {
+      "id": "v02",
+      "parenthesization": "(a(b((cd)e)))",
+      "loday_coordinates": [
+        4,
+        3,
+        1,
+        2
+      ],
+      "affine_3d_coordinates": [
+        4.0,
+        3.0,
+        1.0
+      ]
+    },
+    {
+      "id": "v03",
+      "parenthesization": "(a((bc)(de)))",
+      "loday_coordinates": [
+        4,
+        1,
+        4,
+        1
+      ],
+      "affine_3d_coordinates": [
+        4.0,
+        1.0,
+        4.0
+      ]
+    },
+    {
+      "id": "v04",
+      "parenthesization": "(a((b(cd))e))",
+      "loday_coordinates": [
+        4,
+        2,
+        1,
+        3
+      ],
+      "affine_3d_coordinates": [
+        4.0,
+        2.0,
+        1.0
+      ]
+    },
+    {
+      "id": "v05",
+      "parenthesization": "(a(((bc)d)e))",
+      "loday_coordinates": [
+        4,
+        1,
+        2,
+        3
+      ],
+      "affine_3d_coordinates": [
+        4.0,
+        1.0,
+        2.0
+      ]
+    },
+    {
+      "id": "v06",
+      "parenthesization": "((ab)(c(de)))",
+      "loday_coordinates": [
+        1,
+        6,
+        2,
+        1
+      ],
+      "affine_3d_coordinates": [
+        1.0,
+        6.0,
+        2.0
+      ]
+    },
+    {
+      "id": "v07",
+      "parenthesization": "((ab)((cd)e))",
+      "loday_coordinates": [
+        1,
+        6,
+        1,
+        2
+      ],
+      "affine_3d_coordinates": [
+        1.0,
+        6.0,
+        1.0
+      ]
+    },
+    {
+      "id": "v08",
+      "parenthesization": "((a(bc))(de))",
+      "loday_coordinates": [
+        2,
+        1,
+        6,
+        1
+      ],
+      "affine_3d_coordinates": [
+        2.0,
+        1.0,
+        6.0
+      ]
+    },
+    {
+      "id": "v09",
+      "parenthesization": "(((ab)c)(de))",
+      "loday_coordinates": [
+        1,
+        2,
+        6,
+        1
+      ],
+      "affine_3d_coordinates": [
+        1.0,
+        2.0,
+        6.0
+      ]
+    },
+    {
+      "id": "v10",
+      "parenthesization": "((a(b(cd)))e)",
+      "loday_coordinates": [
+        3,
+        2,
+        1,
+        4
+      ],
+      "affine_3d_coordinates": [
+        3.0,
+        2.0,
+        1.0
+      ]
+    },
+    {
+      "id": "v11",
+      "parenthesization": "((a((bc)d))e)",
+      "loday_coordinates": [
+        3,
+        1,
+        2,
+        4
+      ],
+      "affine_3d_coordinates": [
+        3.0,
+        1.0,
+        2.0
+      ]
+    },
+    {
+      "id": "v12",
+      "parenthesization": "(((ab)(cd))e)",
+      "loday_coordinates": [
+        1,
+        4,
+        1,
+        4
+      ],
+      "affine_3d_coordinates": [
+        1.0,
+        4.0,
+        1.0
+      ]
+    },
+    {
+      "id": "v13",
+      "parenthesization": "(((a(bc))d)e)",
+      "loday_coordinates": [
+        2,
+        1,
+        3,
+        4
+      ],
+      "affine_3d_coordinates": [
+        2.0,
+        1.0,
+        3.0
+      ]
+    },
+    {
+      "id": "v14",
+      "parenthesization": "((((ab)c)d)e)",
+      "loday_coordinates": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "affine_3d_coordinates": [
+        1.0,
+        2.0,
+        3.0
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e01",
+      "source": "v01",
+      "target": "v02",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e02",
+      "source": "v01",
+      "target": "v03",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e03",
+      "source": "v01",
+      "target": "v06",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e04",
+      "source": "v02",
+      "target": "v04",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e05",
+      "source": "v02",
+      "target": "v07",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e06",
+      "source": "v03",
+      "target": "v05",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e07",
+      "source": "v03",
+      "target": "v08",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e08",
+      "source": "v04",
+      "target": "v05",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e09",
+      "source": "v04",
+      "target": "v10",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e10",
+      "source": "v05",
+      "target": "v11",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e11",
+      "source": "v06",
+      "target": "v07",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e12",
+      "source": "v06",
+      "target": "v09",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e13",
+      "source": "v07",
+      "target": "v12",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e14",
+      "source": "v08",
+      "target": "v09",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e15",
+      "source": "v08",
+      "target": "v13",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e16",
+      "source": "v09",
+      "target": "v14",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e17",
+      "source": "v10",
+      "target": "v11",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e18",
+      "source": "v10",
+      "target": "v12",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e19",
+      "source": "v11",
+      "target": "v13",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e20",
+      "source": "v12",
+      "target": "v14",
+      "operation": "one local associativity rotation"
+    },
+    {
+      "id": "e21",
+      "source": "v13",
+      "target": "v14",
+      "operation": "one local associativity rotation"
+    }
+  ],
+  "facets": [
+    {
+      "id": "f01",
+      "boundary": [
+        "v01",
+        "v02",
+        "v07",
+        "v06"
+      ],
+      "size": 4
+    },
+    {
+      "id": "f02",
+      "boundary": [
+        "v05",
+        "v04",
+        "v10",
+        "v11"
+      ],
+      "size": 4
+    },
+    {
+      "id": "f03",
+      "boundary": [
+        "v08",
+        "v13",
+        "v14",
+        "v09"
+      ],
+      "size": 4
+    },
+    {
+      "id": "f04",
+      "boundary": [
+        "v02",
+        "v01",
+        "v03",
+        "v05",
+        "v04"
+      ],
+      "size": 5
+    },
+    {
+      "id": "f05",
+      "boundary": [
+        "v03",
+        "v01",
+        "v06",
+        "v09",
+        "v08"
+      ],
+      "size": 5
+    },
+    {
+      "id": "f06",
+      "boundary": [
+        "v10",
+        "v04",
+        "v02",
+        "v07",
+        "v12"
+      ],
+      "size": 5
+    },
+    {
+      "id": "f07",
+      "boundary": [
+        "v03",
+        "v05",
+        "v11",
+        "v13",
+        "v08"
+      ],
+      "size": 5
+    },
+    {
+      "id": "f08",
+      "boundary": [
+        "v07",
+        "v06",
+        "v09",
+        "v14",
+        "v12"
+      ],
+      "size": 5
+    },
+    {
+      "id": "f09",
+      "boundary": [
+        "v11",
+        "v10",
+        "v12",
+        "v14",
+        "v13"
+      ],
+      "size": 5
+    }
+  ],
+  "checks": {
+    "14_vertices": true,
+    "21_rotation_edges": true,
+    "9_facets": true,
+    "six_pentagons_three_squares": true,
+    "dimension_3": true,
+    "coordinate_vectors_unique": true,
+    "coordinate_sum_10": true,
+    "all_vertices_degree_3": true,
+    "rotation_graph_connected": true,
+    "Euler_V_minus_E_plus_F_equals_2": true,
+    "every_polytope_edge_on_two_facets": true,
+    "hull_edges_equal_rotation_edges": true
+  },
+  "limitations": [
+    "This validates a concrete combinatorial and geometric realization; it does not test tikz-cd source parsing.",
+    "This does not establish category-theoretic composition or equality of paths.",
+    "3D coordinates and convex-hull computations depend on numerical software; a separate exact/rational verification is advisable before treating coordinates as a formal certificate."
+  ]
+}

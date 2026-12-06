@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#09090d" name="theme-color"/>
+<meta content="Oracle is an accessible mathematical learning environment for exploring the five-input associahedron and reading bounded tikz-cd source as structure." name="description"/>
+<title>oracle — Mathematics, made navigable</title>
+<link href="styles.css" rel="stylesheet"/>
+<script defer="" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+<a aria-label="Oracle home" class="wordmark" href="#top">oracle<span>.</span></a>
+<nav aria-label="Main navigation" class="header-nav"><button aria-current="page" data-workspace-link="mathlab" type="button">MATH LAB</button><button data-workspace-link="diagram" type="button">DIAGRAM INPUT</button><button data-workspace-link="help" type="button">HELP</button></nav>
+<div class="header-meta">LOCAL RESEARCH BUILD</div>
+</header>
+<main id="top">
+<section aria-labelledby="page-title" class="intro" id="overview">
+<div class="intro-kicker"><p class="eyebrow">ORACLE / MATHEMATICAL LEARNING ENVIRONMENT</p><span class="edition">LOCAL RESEARCH BUILD · 05 DEC 2026</span></div>
+<h1 id="page-title">Mathematics,<br/><em>made navigable.</em></h1>
+<p class="intro-copy">Explore mathematical objects, follow guided explanations, and inspect the structure behind them.</p>
+</section>
+<section aria-labelledby="mathlab-workspace-title" class="workspace is-active" id="workspace-mathlab"><h2 class="visually-hidden" id="mathlab-workspace-title">Math Lab</h2><div class="mathlab-layout"><aside aria-label="Math Lab topic index" class="lesson-rail">
+<div class="rail-heading"><span class="detail-label">TOPIC INDEX</span><span class="rail-count">02 / 02</span></div>
+<p class="rail-group-label">AVAILABLE LESSONS</p>
+<button aria-current="true" class="rail-lesson is-active" data-math-mode="lesson" data-math-topic="k5" type="button"><span class="rail-lesson-number">01</span><span class="rail-lesson-copy"><strong>Associativity</strong><small>Five-input associahedron</small></span></button>
+<button aria-current="false" class="rail-lesson" data-math-topic="a2" type="button"><span class="rail-lesson-number">02</span><span class="rail-lesson-copy"><strong>A₂ representations</strong><small>Vector spaces and linear maps</small></span></button>
+<p class="rail-group-label rail-muted">DIAGRAMS</p><button class="rail-link" data-workspace-link="diagram" type="button"><span>↗</span> Diagram reader</button>
+<div class="rail-divider"></div><p class="rail-group-label rail-muted">IN DEVELOPMENT</p>
+<p class="rail-planned">Category theory</p>
+<p class="rail-note">Lessons open in the main canvas. No Manim installation is needed to study them.</p>
+</aside><div class="mathlab-content"><div class="mathlab-heading" data-topic-content="k5"><div><p class="eyebrow">STASHEFF ASSOCIAHEDRON / FIVE INPUTS</p><h2 id="mathlab-title">K₅ <span class="heading-soft">· reassociation</span></h2></div><p class="section-note">14 VERTICES <i></i> 21 EDGES <i></i> 9 FACETS</p></div><div class="explorer-grid" data-topic-content="k5"><section aria-label="K5 geometric and graph view" class="visual-panel">
+<div class="panel-topline">
+<div aria-label="Math Lab mode" class="mode-switch" role="group">
+<button aria-pressed="true" class="mode-button is-active" data-math-mode="explore" type="button">EXPLORE</button>
+<button aria-pressed="false" class="mode-button" data-math-mode="lesson" type="button">GUIDED SCENE</button>
+</div>
+<div aria-label="Mathematical representation" class="representation-switch" id="representation-switch" role="group">
+<button aria-pressed="true" class="view-button is-active" data-view="solid" type="button">SOLID</button>
+<button aria-pressed="false" class="view-button" data-view="graph" type="button">GRAPH</button>
+</div>
+<span class="view-hint" id="view-hint">DRAG TO ROTATE · WHEEL TO ZOOM</span>
+</div>
+<div class="svg-wrap" id="k5-stage-wrap">
+<svg aria-label="Interactive projection of the five-input K₅ associahedron. Focus this diagram and use arrow keys to rotate, plus and minus to zoom, and zero to reset. Select a vertex to inspect it." focusable="true" id="k5-stage" role="group" tabindex="0" viewbox="0 0 760 560"></svg>
+<div aria-hidden="true" class="axis-mark"><span>X</span><span>Y</span><span>Z</span></div>
+</div><div class="lesson-stage-view" hidden="" id="lesson-stage-view">
+<div class="lesson-stage-heading"><div><span class="detail-label">GUIDED ASSOCIATIVITY LESSON</span><p class="lesson-stage-meta" id="lesson-stage-meta">K₅ · FIVE INPUTS · EDGE E14</p></div><span class="scene-state" id="lesson-scene-state">PAUSED</span></div>
+<svg aria-describedby="lesson-stage-instructions" aria-label="Interactive lesson view of the five-input associahedron. Select a vertex to inspect it. The timeline highlights the chosen associativity rotation." id="lesson-stage" role="group" tabindex="0" viewbox="0 0 760 520"></svg>
+<div class="lesson-reading"><div><span class="detail-label" id="lesson-step-label">STEP 01 / THE OBJECT</span><h3 aria-live="polite" id="lesson-step-title">Fourteen parenthesizations</h3></div><p id="lesson-step-description">Each vertex represents a full parenthesization of five ordered inputs.</p><div class="lesson-expression" id="lesson-expression">((a(bc))(de)) <span aria-hidden="true">→</span> (((ab)c)(de))</div></div>
+<p class="lesson-stage-instructions" id="lesson-stage-instructions">Select any vertex marker or label to update the inspector. This lesson demonstrates one rotation only: e14 from v08 to v09. Selecting another vertex does not change the lesson transition.</p><a class="lesson-transcript-link" href="/animations/k5-associativity/transcript.md">Read the lesson transcript ↗</a>
+<div aria-label="Guided scene playback controls" class="lesson-player-controls">
+<div class="lesson-player-actions"><button aria-label="Previous lesson step" class="transport-button" id="lesson-previous" type="button">PREVIOUS</button><button aria-label="Play guided lesson" class="transport-button transport-primary" id="lesson-play" type="button">PLAY</button><button aria-label="Next lesson step" class="transport-button" id="lesson-next" type="button">NEXT</button></div>
+<div class="lesson-timeline"><label class="lesson-scrubber-label" for="lesson-progress"><span>SCENE TIMELINE</span><span id="lesson-time">00:00 / 00:13</span></label><input aria-label="Guided lesson timeline" class="lesson-progress" id="lesson-progress" max="13000" min="0" step="100" type="range" value="0"/></div>
+<div class="lesson-speed"><label class="lesson-speed-label" for="lesson-speed">SPEED</label><select id="lesson-speed"><option value="0.5">0.5×</option><option selected="" value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+</div>
+</div>
+<div class="visual-controls">
+<div class="control-cluster">
+<button aria-label="Rotate left" class="quiet-button" id="rotate-left" type="button">↶</button>
+<button aria-label="Rotate right" class="quiet-button" id="rotate-right" type="button">↷</button>
+<button aria-label="Tilt up" class="quiet-button" id="tilt-up" type="button">↑</button>
+<button aria-label="Tilt down" class="quiet-button" id="tilt-down" type="button">↓</button>
+<button aria-label="Zoom out" class="quiet-button" id="zoom-out" type="button">−</button>
+<button aria-label="Zoom in" class="quiet-button" id="zoom-in" type="button">+</button>
+<button class="quiet-button text-button" id="reset-view" type="button">RESET VIEW</button>
+</div>
+<div class="toggle-cluster">
+<label class="switch-label"><input checked="" id="show-facets" type="checkbox"/> <span>FACETS</span></label>
+<label class="switch-label"><input checked="" id="show-labels" type="checkbox"/> <span>LABELS</span></label>
+</div>
+</div>
+</section><aside aria-labelledby="inspector-title" class="inspector-panel">
+<div class="inspector-top">
+<p class="eyebrow">CURRENT FOCUS</p>
+<span aria-hidden="true" class="focus-marker"></span>
+</div>
+<div aria-atomic="true" aria-live="polite" id="vertex-inspector">
+<p class="selected-id" id="selected-vertex-id">V01</p>
+<h3 class="parenthesization" id="inspector-title">(a(b(c(de))))</h3>
+<p class="inspector-caption">FULL PARENTHESIZATION</p>
+<div class="coordinate-block">
+<div class="detail-label">LODAY COORDINATES</div>
+<div class="coordinates" id="loday-coordinates">(4, 3, 2, 1)</div>
+<div class="detail-label">AFFINE 3D CHART</div>
+<div class="coordinates coordinates-soft" id="affine-coordinates">(4, 3, 2)</div>
+</div>
+<div class="inspector-section">
+<div class="detail-label">ADJACENT VERTICES <span>· ONE ROTATION</span></div>
+<div class="adjacent-list" id="adjacent-list"></div>
+</div>
+<div class="inspector-section">
+<div class="detail-label">INCIDENT FACETS</div>
+<div class="facet-list" id="incident-facets"></div>
+</div>
+<div class="inspector-actions">
+<button class="outline-button" id="speak-selection" type="button">READ SELECTION ALOUD <span>↗</span></button>
+</div>
+</div>
+</aside></div><details class="structure-details" data-topic-content="k5"><summary>OPEN STRUCTURAL DATA · VERTICES, EDGES AND FACETS</summary><div class="index-block"><div class="index-heading"><span>VERTEX INDEX</span><span>SELECT A VERTEX</span></div><div aria-label="K5 vertex index" class="vertex-index" id="vertex-index"></div></div><div class="lower-grid">
+<section class="data-panel">
+<div class="data-panel-heading"><p class="eyebrow">ADJACENCY</p><h3>Rotation edges</h3></div>
+<div class="table-wrap"><table><thead><tr><th>EDGE</th><th>FROM</th><th>TO</th><th>OPERATION</th></tr></thead><tbody id="edge-table"></tbody></table></div>
+</section>
+<section class="data-panel">
+<div class="data-panel-heading"><p class="eyebrow">BOUNDARY</p><h3>Facets</h3></div>
+<div class="facet-cards" id="facet-cards"></div>
+</section>
+</div><div class="math-note"><span class="note-mark">∑</span><div><p>Each vertex is a full parenthesization of five ordered inputs. An edge is one local associativity rotation. The four Loday coordinates sum to 10, placing the points in a three-dimensional affine hyperplane.</p><p class="keyboard-note">Keyboard: focus the diagram, then use ← → ↑ ↓ to rotate, + / − to zoom, and 0 to reset. The vertex index and adjacency tables provide a non-3D route through the same data.</p></div></div><section aria-label="K5 mathematical summary" class="concept-strip">
+<div><span>01 / VERTICES</span><strong>14</strong><p>Full parenthesizations of five ordered inputs.</p></div>
+<div><span>02 / EDGES</span><strong>21</strong><p>Single local reassociations between trees.</p></div>
+<div><span>03 / FACETS</span><strong>9</strong><p>Six pentagons and three quadrilaterals.</p></div>
+<div><span>04 / DIMENSION</span><strong>3</strong><p>A convex polytope in a three-dimensional affine chart.</p></div>
+</section></details><section aria-labelledby="a2-title" class="a2-topic-content" data-topic-content="a2" hidden="" id="a2-topic-content">
+<div class="mathlab-heading"><div><p class="eyebrow">REPRESENTATION THEORY / FIRST EXAMPLE</p><h2 id="a2-title">A₂ <span class="heading-soft">· a quiver representation</span></h2></div><p class="section-note">2 VERTICES <i></i> 1 ARROW <i></i> OVER ℝ</p></div>
+<div class="a2-layout"><section aria-labelledby="a2-diagram-title" class="a2-diagram-panel"><div class="a2-panel-heading"><p class="eyebrow">QUIVER</p><h3 id="a2-diagram-title">The directed graph</h3></div><div class="a2-stage-frame"><svg aria-labelledby="a2-svg-title a2-svg-desc" id="a2-quiver-svg" role="img" viewBox="0 0 720 300"><title id="a2-svg-title">A₂ quiver</title><desc id="a2-svg-desc">Two vertices connected by one directed arrow from vertex 1 to vertex 2.</desc></svg></div><p class="a2-caption">The arrow α starts at vertex 1 and ends at vertex 2.</p><div class="a2-definition"><span class="detail-label">REPRESENTATION DATA</span><p>Each vertex receives a vector space. Each arrow receives a linear map in the same direction.</p></div></section>
+<aside aria-labelledby="a2-representation-title" class="a2-representation-panel"><div class="a2-panel-heading"><p class="eyebrow">LINEAR MAP</p><h3 id="a2-representation-title">Inspect a representation</h3></div><label class="a2-field-label" for="a2-example">EXAMPLE</label><select aria-describedby="a2-example-description" id="a2-example"><option value="zero">Zero map</option><option value="projection">Projection onto the first coordinate</option><option value="identity">Identity map</option></select><p class="a2-example-description" id="a2-example-description">Every vector in V₁ is sent to the zero vector in V₂.</p><div class="a2-matrix-wrap"><table class="a2-matrix" id="a2-matrix"><caption>Matrix of fα · columns e₁, e₂; rows u₁, u₂</caption><thead><tr><th scope="col"></th><th scope="col">e₁</th><th scope="col">e₂</th></tr></thead><tbody id="a2-matrix-body"><tr><th scope="row">u₁</th><td>0</td><td>0</td></tr><tr><th scope="row">u₂</th><td>0</td><td>0</td></tr></tbody></table></div><div class="a2-basis-inspector"><span class="detail-label">IMAGE OF A BASIS VECTOR</span><div aria-label="Source basis vector" class="a2-basis-buttons" role="group"><button aria-pressed="true" data-a2-basis="0" type="button">e₁</button><button aria-pressed="false" data-a2-basis="1" type="button">e₂</button></div><p aria-live="polite" class="a2-basis-image" id="a2-basis-image">fα(e₁) = 0</p></div><div aria-atomic="true" aria-live="polite" id="a2-invariants-region"><dl class="a2-invariants"><div><dt>Rank</dt><dd id="a2-rank">0</dd></div><div><dt>Nullity</dt><dd id="a2-nullity">2</dd></div><div><dt>Kernel</dt><dd id="a2-kernel">span{e₁, e₂}</dd></div><div><dt>Image</dt><dd id="a2-image">{0}</dd></div></dl><p class="a2-rank-nullity" id="a2-rank-nullity">rank + nullity = 0 + 2 = 2</p></div><p class="a2-convention">Rows are target-basis coordinates; columns are source-basis vectors.</p></aside></div>
+<section aria-label="A₂ representation foundations" class="a2-foundations"><div><span>01 / QUIVER</span><strong>1 → 2</strong><p>Vertices and directed arrows form the underlying graph.</p></div><div><span>02 / VECTOR SPACES</span><strong>V₁, V₂</strong><p>Here both spaces are ℝ² with chosen bases.</p></div><div><span>03 / LINEAR MAP</span><strong>fα: V₁ → V₂</strong><p>The matrix specifies how the arrow acts on vectors.</p></div></section></section></div></div></section>
+<section aria-labelledby="diagram-title" class="workspace" hidden="" id="workspace-diagram">
+<div class="section-heading">
+<div><p class="eyebrow">SOURCE IMPORT / BOUNDED SUBSET</p><h2 id="diagram-title">Diagram <span class="heading-soft">· syntax into structure</span></h2></div>
+<p class="section-note">NO TEX EXECUTION <i></i> NO MACRO EXPANSION</p>
+</div>
+<div class="import-layout">
+<section aria-labelledby="source-title" class="source-panel">
+<div class="data-panel-heading"><p class="eyebrow">INPUT SOURCE</p><h3 id="source-title">tikz-cd</h3></div>
+<div class="source-controls">
+<label class="select-label" for="example-select">EXAMPLE</label>
+<select id="example-select">
+<option value="D-02">D-02 · General pullback</option>
+<option value="D-01">D-01 · Intersection pullback</option>
+<option value="custom">Custom source</option>
+</select>
+<button class="quiet-button text-button" id="load-example" type="button">LOAD</button>
+</div>
+<label class="visually-hidden" for="source-input">TikZ-CD source code</label>
+<textarea aria-describedby="source-help" autocapitalize="off" autocomplete="off" id="source-input" spellcheck="false"></textarea>
+<div class="source-footer"><span id="source-help">One rectangular tikzcd environment · 100 KB maximum</span><label class="file-button" for="source-file">LOAD .TEX FILE</label><input accept=".tex,text/plain" id="source-file" type="file"/></div>
+<button class="primary-button" id="parse-source" type="button">PARSE DIAGRAM <span>↗</span></button>
+<div aria-live="polite" class="parse-status" id="parse-status" role="status">Ready to parse.</div>
+</section>
+<section aria-labelledby="structure-title" class="structure-panel">
+<div class="structure-heading"><div><p class="eyebrow">CANONICAL STRUCTURE</p><h3 id="structure-title">Reading model</h3></div><span class="model-state" id="semantic-state">NOT EVALUATED</span></div>
+<div class="structure-empty" id="structure-empty"><span class="empty-symbol">⌁</span><p>Parse a diagram to inspect its objects, arrows, paths and source locations.</p></div>
+<div hidden="" id="structure-results">
+<div class="structure-counts" id="structure-counts"></div>
+<div class="diagram-preview-wrap"><svg aria-label="Imported diagram structure" id="diagram-preview" role="img" viewbox="0 0 620 300"></svg></div>
+<div class="structure-columns">
+<section class="structure-list"><div class="detail-label">OBJECTS</div><div id="object-list"></div></section>
+<section class="structure-list"><div class="detail-label">ARROWS</div><div id="arrow-list"></div></section>
+</div>
+<section class="paths-section"><div class="detail-label">PATHS <span>· SOURCE-ORDER DFS</span></div><div id="path-list"></div></section>
+<section aria-live="polite" class="selection-detail" id="diagram-detail"><div class="detail-label">SELECTION</div><p>Select an object, arrow or path to inspect its details.</p></section>
+<div class="semantic-boundary"><span>!</span><p><strong>Commutativity is not checked.</strong> Common endpoints do not establish equality of paths. This import reports syntax and structure only.</p></div>
+</div>
+</section>
+</div>
+<div class="grammar-panel"><p class="eyebrow">SUPPORTED GRAMMAR / 0.2.1</p><div class="grammar-grid"><p><strong>Grid</strong> Top-level <code>&amp;</code> cells and <code>\\</code> rows; rectangular layout.</p><p><strong>Arrows</strong> <code>\arrow[...]{r}</code>, <code>{l}</code>, <code>{d}</code>, <code>{u}</code>.</p><p><strong>Options</strong> Optional <code>hook</code> style and one quoted label, including swapped placement marker.</p><p><strong>Not interpreted</strong> Raw TeX labels are retained. Macros and arbitrary TikZ options are not executed.</p></div></div>
+</section>
+<section aria-labelledby="help-title" class="workspace content-workspace" hidden="" id="workspace-help">
+<div class="section-heading"><div><p class="eyebrow">HELP / SETUP / REFERENCE</p><h2 id="help-title">Help <span class="heading-soft">· using Oracle locally</span></h2></div><p class="section-note">LOCAL APP <i></i> NO CLOUD ACCOUNT</p></div>
+<p class="workspace-intro">Installation, operation and the boundaries of this research build.</p>
+<div class="help-list">
+<details class="help-disclosure"><summary><span class="help-number">01 / REQUIREMENTS</span><strong>Before you start</strong></summary><div class="help-disclosure-body">
+<ul>
+<li>Python 3.10 or newer.</li>
+<li>A modern desktop browser with JavaScript enabled.</li>
+<li>No Python packages need to be installed; the application server uses the Python standard library.</li>
+<li>No internet connection is required after you have the extracted application folder.</li>
+</ul>
+</div></details>
+<details class="help-disclosure"><summary><span class="help-number">02 / WINDOWS</span><strong>Install and launch</strong></summary><div class="help-disclosure-body">
+<ol>
+<li>Download and extract the Oracle 0.2.1 ZIP to a normal folder.</li>
+<li>Open the extracted <code>Oracle_Prototype_0.2.1</code> folder.</li>
+<li>Double-click <code>run_oracle.bat</code>.</li>
+<li>Wait for the terminal to display a local address, normally <code>http://127.0.0.1:8765/</code>.</li>
+<li>Use the browser window it opens, or copy that local address into your browser.</li>
+<li>Keep the terminal open while using Oracle. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in it to stop the server.</li>
+</ol>
+</div></details>
+<details class="help-disclosure"><summary><span class="help-number">03 / macOS AND LINUX</span><strong>Run from a terminal</strong></summary><div class="help-disclosure-body">
+<p>Open a terminal in the extracted Oracle folder and run:</p>
+<pre><code>python3 run_oracle.py</code></pre>
+<p>To use another port or prevent automatic browser opening:</p>
+<pre><code>python3 run_oracle.py --port 9000
+python3 run_oracle.py --no-browser</code></pre>
+<p>Open the local URL printed in the terminal. Stop the process with <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p>
+</div></details>
+<details class="help-disclosure"><summary><span class="help-number">04 / MATH LAB</span><strong>Explore the associahedron and follow a guided scene</strong></summary><div class="help-disclosure-body">
+<ul>
+<li>Choose <strong>Explore</strong> to rotate the polytope, zoom, switch to the graph representation and inspect vertices.</li>
+<li>Choose <strong>Guided Scene</strong> to follow one associativity rotation with play/pause, a seekable timeline, previous/next steps and playback speed.</li>
+<li>Select a vertex in either view; the same inspector reports its parenthesization, coordinates, neighbours and incident facets.</li>
+<li>Open Structural Data for the full vertex index, rotation-edge table and facet list.</li>
+</ul>
+<p>The name K₅ here refers to the five-input Stasheff associahedron: 14 vertices, 21 edges and 9 facets. It is not the graph-theoretic complete graph K5.</p>
+<button class="inline-nav" data-workspace-link="mathlab" type="button">OPEN MATH LAB ↗</button>
+</div></details>
+<details class="help-disclosure"><summary><span class="help-number">05 / DIAGRAM INPUT</span><strong>Import a supported diagram</strong></summary><div class="help-disclosure-body">
+<ol>
+<li>Open Diagram Input and choose D-02, D-01 or Custom source.</li>
+<li>Load the example, paste source, or select a local <code>.tex</code> file.</li>
+<li>Select Parse Diagram to inspect the extracted objects, arrows, paths and source locations.</li>
+<li>Fixture comparison is shown only for the bundled examples with expected structures.</li>
+</ol>
+<p>Custom source is limited to 100 KB and must use the documented rectangular <code>tikzcd</code> subset. Unsupported commands are rejected rather than executed or silently discarded.</p>
+<button class="inline-nav" data-workspace-link="diagram" type="button">OPEN DIAGRAM INPUT ↗</button>
+</div></details>
+<details class="help-disclosure"><summary><span class="help-number">06 / TROUBLESHOOTING</span><strong>Common issues</strong></summary><div class="help-disclosure-body">
+<dl class="troubleshooting-list">
+<dt>The browser did not open.</dt><dd>Copy the <code>127.0.0.1</code> URL printed by the running terminal into your browser.</dd>
+<dt>The default port is already in use.</dt><dd>Start Oracle with <code>python run_oracle.py --port 9000</code> (or another free local port).</dd>
+<dt>The Windows launcher cannot find Python.</dt><dd>Install Python 3.10+, reopen the terminal or folder, and run <code>python run_oracle.py</code>. The <code>py</code> launcher may also be used when available.</dd>
+<dt>A diagram is rejected.</dt><dd>Check the supported grammar below. Full TikZ, macros, diagonal arrows, arbitrary options and TeX execution are not supported.</dd>
+</dl>
+</div></details>
+<details class="help-disclosure"><summary><strong>Manim Community Edition authoring</strong></summary><div class="help-disclosure-body">
+<p>ManimCE is optional. Learners can use Oracle's browser-interactive lesson player without installing Python or Manim. Authors who choose to work with Manim can install the pinned environment, edit the Python scene and render their own output.</p>
+<p>The browser does not execute Python or run Manim. The browser lesson and optional Manim scene read the same lesson manifest and K₅ mathematical dataset. However, this review candidate does not yet export or run the Manim-authored scene in the browser: the visible lesson animation is currently rendered independently with browser-native JavaScript and SVG. ManimCE is an authoring tool for authors, not a learner dependency. A verified Manim-to-browser interactive export is still future work.</p>
+<p>The current preview does not include a rendered Manim video or claim that a third-party SVG exporter has been adopted. Exporter compatibility and accessible media review remain separate verification tasks.</p>
+<p><a href="animations/k5-associativity/README.md">Manim authoring and render instructions ↗</a></p>
+</div></details><details class="help-disclosure"><summary><strong>A clear representation is not a proof</strong></summary><div class="help-disclosure-body"><p>Oracle separates what can be read directly from a diagram's source from what would require mathematical interpretation. The importer records supported objects, arrows, paths and source locations. It does not infer that two routes are equal merely because they meet at the same point.</p><p>This prototype uses deterministic, local processing. It does not send diagram source to an AI service, execute TeX, expand macros or claim to verify commutativity.</p></div></details>
+<details class="help-disclosure"><summary><strong>What the importer currently accepts</strong></summary><div class="help-disclosure-body">
+<div class="reference-grid">
+<div><strong>Grid</strong><p>One rectangular <code>tikzcd</code> environment. Top-level <code>&amp;</code> separates cells; <code>\\</code> separates rows.</p></div>
+<div><strong>Arrows</strong><p><code>\arrow[...]{r}</code>, <code>{l}</code>, <code>{d}</code> and <code>{u}</code> move one grid cell.</p></div>
+<div><strong>Options</strong><p>Optional <code>hook</code> style and one quoted label; a trailing apostrophe is retained as swapped label placement.</p></div>
+<div><strong>Rejected / not interpreted</strong><p>Macros, arbitrary TeX, environment options, diagonal arrows, shorthand arrows, nested TikZ, arbitrary bends and malformed grids.</p></div>
+</div>
+<p class="scope-warning"><strong>Important boundary:</strong> parse success is not a proof. Oracle 0.2.1 extracts syntax and graph structure only. It does not evaluate category-theoretic semantics or verify commutativity.</p>
+</div></details>
+<details class="help-disclosure"><summary><strong>Local by design</strong></summary><div class="help-disclosure-body">
+<p>The bundled server binds only to loopback (<code>127.0.0.1</code>). Diagram source is processed by the local Python process; this build has no account system, telemetry, external parser API, TeX execution or shell-command execution. Do not expose the development server to a public network. This undergraduate research prototype has not undergone a production security audit.</p>
+<p>Browser speech synthesis is experimental. Pronunciation of mathematical notation can be inaccurate, and no NVDA, JAWS, VoiceOver, Braille-display or blind/low-vision user evaluation is claimed.</p>
+</div></details>
+</div>
+</section>
+
+<footer class="page-footer"><span>ORACLE / MATH LAB REVIEW</span><span>LOCAL RESEARCH CANDIDATE · NOT A THEOREM PROVER</span></footer>
+</main>
+</body>
+</html>

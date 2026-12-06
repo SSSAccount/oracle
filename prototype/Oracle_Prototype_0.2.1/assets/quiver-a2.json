@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "A2",
+  "name": "A₂ quiver",
+  "field": {
+    "symbol": "ℝ",
+    "name": "real numbers"
+  },
+  "vertices": [
+    {"id": "1", "label": "1"},
+    {"id": "2", "label": "2"}
+  ],
+  "arrows": [
+    {
+      "id": "alpha",
+      "symbol": "α",
+      "source": "1",
+      "target": "2",
+      "map_symbol": "f_α"
+    }
+  ],
+  "vector_spaces": [
+    {
+      "vertex_id": "1",
+      "symbol": "V₁",
+      "dimension": 2,
+      "basis": ["e₁", "e₂"]
+    },
+    {
+      "vertex_id": "2",
+      "symbol": "V₂",
+      "dimension": 2,
+      "basis": ["u₁", "u₂"]
+    }
+  ],
+  "matrix_convention": "Rows give target-basis coordinates; columns correspond to source-basis vectors.",
+  "examples": [
+    {
+      "id": "zero",
+      "name": "Zero map",
+      "description": "Every vector in V₁ is sent to the zero vector in V₂.",
+      "matrix": [[0, 0], [0, 0]],
+      "kernel_basis": ["e₁", "e₂"],
+      "image_basis": []
+    },
+    {
+      "id": "projection",
+      "name": "Projection onto the first coordinate",
+      "description": "The first coordinate is preserved; the second is sent to zero.",
+      "matrix": [[1, 0], [0, 0]],
+      "kernel_basis": ["e₂"],
+      "image_basis": ["u₁"]
+    },
+    {
+      "id": "identity",
+      "name": "Identity map",
+      "description": "Each source basis vector maps to the corresponding target basis vector.",
+      "matrix": [[1, 0], [0, 1]],
+      "kernel_basis": [],
+      "image_basis": ["u₁", "u₂"]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+WEBVTT
+
+NOTE Draft caption timings. Synchronize against the final rendered MP4 before release.
+
+00:00:00.000 --> 00:00:04.000
+This is the five-input associahedron, represented by fourteen vertices and twenty-one edges.
+
+00:00:04.000 --> 00:00:08.000
+We focus on vertex v08: ((a(bc))(de)).
+
+00:00:08.000 --> 00:00:12.000
+Edge e14 applies one local associative rewrite: a(bc) becomes (ab)c.
+
+00:00:12.000 --> 00:00:16.000
+The new parenthesization is vertex v09: (((ab)c)(de)).
+
+00:00:16.000 --> 00:00:20.000
+Only the grouping changes. The order of a, b, c, d and e stays fixed.

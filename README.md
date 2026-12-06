@@ -1,42 +1,95 @@
-# Oracle — Non-visual access to commutative diagrams
+﻿# Oracle — accessible mathematical diagrams
 
-Oracle is a solo agile research-and-development project (module 5COSC021C — Agile Team Project).
-Its goal: make the commutative diagrams of advanced mathematics independently **readable,
-navigable and verifiable** by blind and low-vision students and researchers, by treating a
-diagram's LaTeX source as structured data rather than as a picture to be described.
+Oracle is an accessibility-focused research and software project exploring how structured mathematical diagrams can be inspected through coordinated visual, keyboard and nonvisual representations.
 
-Working name: **Oracle** (final product naming is an open decision, tracked in the backlog).
+The current runnable demonstrator is **Oracle Prototype 0.2.1**. It is a local prototype, not a deployed production service.
 
-## Problem statement (working)
+## What is included
 
-> Blind and low-vision students and researchers of advanced mathematics cannot independently
-> read, navigate or verify the commutative diagrams that pervade algebra, topology and
-> category theory, because no tool converts diagram source into a non-visual representation
-> that preserves the diagram's mathematical structure.
+### Math Lab
 
-## Repository layout
+Math Lab provides two coordinated views of the five-input Stasheff associahedron:
 
-| Path | Contents |
-|---|---|
-| `docs/` | Working agreement, product backlog, release plan, decision log, risk register, worklog, sprint board (offline mirror) |
-| `docs/templates/` | Fill-in templates: stand-up log, sprint planning, review, retrospective |
-| `docs/sprints/` | One folder per sprint: planning, daily log, review, retrospective, burndown data |
-| `docs/design/` | Draft architecture and design diagrams |
-| `fixtures/` | Expected-structure corpus v1: problem sources, the specimen tree, trees 2–5 authored blind, the author judgment report, the tree-notation spec v0.1; diagram fixtures D-01/D-02 with provenance |
-| `spikes/` | Spike records: 1 MathML/MathJax reading lane, 2 MathCAT Nemeth braille lane, 3 tikz-cd parser |
-| `site/` | Landing page source (deployed at the project domain) |
-| `tools/` | Small deterministic helpers (tree format checker, burndown chart generator) |
+- **Explore:** interact with the mathematical object and inspect its vertices, edges and facets.
+- **Guided Scene:** follow a browser-based associativity lesson.
 
-## Process
+K₅ here means the five-input Stasheff associahedron, with 14 vertices, 21 edges and 9 facets. It does not refer to the graph-theoretic complete graph K5.
 
-Scrum, solo-adapted, one-week sprints. `docs/working-agreement.md` holds the roles,
-ceremonies and Definition of Ready / Done; sprint records live in `docs/sprints/`, one
-folder per sprint. AI tools were used as working aids only (research, retrieval,
-organising); the project deliverable contains no AI components, and all AI use is
-declared in the assessed portfolio per the module's declaration rules (DEC-006).
+Math Lab also includes a bounded A₂ quiver-representation lesson. It assigns ℝ² to each of two vertices and demonstrates three linear maps: zero, projection and identity. This is an authored teaching example, not a general quiver-representation engine.
 
-## Licence
+### Diagram Input
 
-Undecided (MIT or Apache-2.0, tracked in `docs/decision-log.md`). Fixture files carry
-their own per-fixture provenance and source licences (e.g. Leinster diagrams,
-CC BY-NC-SA 4.0) — see `fixtures/diagrams/README.md`.
+Diagram Input uses a deterministic Python parser for a deliberately limited rectangular subset of `tikz-cd`.
+
+The prototype includes two hand-authored examples, D-01 and D-02. The parser extracts supported diagram structure, including objects, arrows, labels and source positions. Unsupported syntax is rejected.
+
+Successful parsing does not establish that a diagram commutes.
+
+### Help
+
+The Help workspace provides instructions for using the local prototype, understanding its parser boundaries and troubleshooting common issues.
+
+## Screenshots
+
+The following images illustrate the A₂ lesson in desktop and mobile layouts.
+
+![A₂ quiver lesson on desktop](screenshots/a2-quiver-desktop.png)
+
+![A₂ quiver lesson on mobile](screenshots/a2-quiver-mobile.png)
+
+These are Chromium DOM/render harness captures using the prototype's HTML, CSS, JavaScript and local lesson data. Application API responses were stubbed; these are not full live-server end-to-end tests or accessibility user-evaluation results.
+
+## Run Oracle locally
+
+### Requirements
+
+- Python 3.10 or newer
+- A modern web browser
+- JavaScript enabled
+
+No third-party Python packages are required for the learner runtime.
+
+### Windows
+
+Open `prototype/Oracle_Prototype_0.2.1/` and double-click `run_oracle.bat`.
+
+### macOS and Linux
+
+Open a terminal in `prototype/Oracle_Prototype_0.2.1/` and run:
+
+```bash
+python3 run_oracle.py
+```
+
+Open the local address printed in the terminal. Stop the server with `Ctrl+C`.
+
+The server binds to the loopback interface (`127.0.0.1`). It is intended for local use, not exposure to a public network.
+
+## Run the tests
+
+From the `prototype/Oracle_Prototype_0.2.1/` directory, run:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Technical documentation
+
+- [A₂ quiver-representation example](docs/A2_QUIVER_REPRESENTATION_2026-12-05.md)
+- [Bounded TikZ-CD grammar](prototype/Oracle_Prototype_0.2.1/docs/TIKZCD_BOUNDED_GRAMMAR_0.2.1.md)
+- [Prototype README and operating instructions](prototype/Oracle_Prototype_0.2.1/README.md)
+- [Version 0.2.1 release notes](prototype/Oracle_Prototype_0.2.1/RELEASE_NOTES_0.2.1.md)
+- [Third-party notices and attribution](prototype/Oracle_Prototype_0.2.1/THIRD_PARTY_NOTICES.md)
+
+## Current limitations
+
+- Diagram Input supports only a bounded subset of `tikz-cd`. It is not an arbitrary TikZ parser.
+- Parsing extracts supported syntax and structure. It does not prove categorical commutativity; the semantic result remains not evaluated and commutativity remains unchecked.
+- The A₂ example is limited to two real two-dimensional vector spaces, one arrow and three authored maps.
+- Manim Community Edition 0.22.1 is an optional animation-authoring environment, not a learner-runtime dependency. The browser Guided Scene is implemented separately in HTML/SVG/JavaScript. The Manim scene has not yet been rendered, and no MP4 is included.
+- Screen-reader, Braille-display and blind/low-vision participant evaluation have not yet been completed.
+- The application is a local demonstrator. No production deployment is claimed.
+
+## Licensing
+
+A project-wide software licence has not yet been selected. Public repository visibility should not be interpreted as permission to reuse the project's code. See the third-party notices and individual fixture provenance for separately applicable terms.

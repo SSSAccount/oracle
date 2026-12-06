@@ -11,22 +11,14 @@ node_modules/
 dist/
 build/
 
-# Editors / OS
+# Editors and operating systems
 .vscode/
 .idea/
 *.swp
 .DS_Store
 Thumbs.db
 
-# Local secrets / environment
+# Local secrets and environment files
 .env
 .env.*
-
-# Generated outputs (keep sources; regenerate locally)
-tools/*.png
-
-spikes/spike2/libmathcat_py-64-3.13-win.zip
-spikes/spike2/Rules.zip
-spikes/spike2/libmathcat_py.pyd
-spikes/spike2/Rules/
-fixtures/*-preview.html
+!.env.example

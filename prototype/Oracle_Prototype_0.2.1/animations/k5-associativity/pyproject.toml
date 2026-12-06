@@ -1,0 +1,9 @@
+[project]
+name = "oracle-k5-manim-lessons"
+version = "0.1.0"
+description = "Offline Manim Community Edition scenes for Oracle mathematical lessons"
+requires-python = ">=3.11,<3.15"
+dependencies = ["manim==0.22.1"]
+
+[tool.uv]
+dev-dependencies = []
