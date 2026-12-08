@@ -62,6 +62,13 @@ class OracleServerTests(unittest.TestCase):
         self.assertEqual(manifest["source_vertex"], "v08")
         self.assertEqual(manifest["target_vertex"], "v09")
 
+    def test_construction_lesson_manifest_is_served_as_json(self) -> None:
+        with urlopen(self.base + "/animations/k5-construction.lesson.json", timeout=3) as response:
+            self.assertEqual(response.headers.get_content_type(), "application/json")
+            manifest = json.loads(response.read().decode("utf-8"))
+        self.assertEqual(manifest["root_vertex"], "v14")
+        self.assertEqual(manifest["duration_ms"], 51500)
+
     def test_fixture_endpoint_lists_two_samples(self) -> None:
         self.assertEqual([item["id"] for item in self.get_json("/api/fixtures")["fixtures"]], ["D-01", "D-02"])
 
@@ -115,6 +122,32 @@ class OracleServerTests(unittest.TestCase):
         self.assertIn("Mathematics,", page)
         self.assertIn("MATH LAB", page)
         self.assertIn("DIAGRAM INPUT", page)
+
+    def test_developer_video_export_harness_is_served_separately(self) -> None:
+        with urlopen(self.base + "/devtools/manim-export.html", timeout=3) as response:
+            page = response.read().decode("utf-8")
+            self.assertEqual(response.headers.get_content_type(), "text/html")
+        self.assertIn("Manim-Web video export test", page)
+        self.assertIn("Not part of Oracle's learner interface", page)
+        self.assertNotIn("devtools/manim-export.html", (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8"))
+
+        with urlopen(self.base + "/devtools/manim-export.js", timeout=3) as response:
+            script = response.read().decode("utf-8")
+            self.assertIn(response.headers.get_content_type(), {"text/javascript", "application/javascript"})
+        self.assertIn("new ManimWeb.WebCodecsExporter(player.scene", script)
+        self.assertIn("validateTimelineDuration", script)
+        self.assertNotIn("player.scene.export(filename", script)
+
+        with urlopen(self.base + "/devtools/export-contract.js", timeout=3) as response:
+            contract = response.read().decode("utf-8")
+            self.assertIn(response.headers.get_content_type(), {"text/javascript", "application/javascript"})
+        self.assertIn("declaredDurationMs / 1000", contract)
+
+        with urlopen(self.base + "/devtools/manim-export.css", timeout=3) as response:
+            stylesheet = response.read().decode("utf-8")
+            self.assertEqual(response.headers.get_content_type(), "text/css")
+        self.assertIn("#scene", stylesheet)
+        self.assertIn('href="./manim-export.css"', page)
 
     def test_static_page_sets_browser_security_headers(self) -> None:
         with urlopen(self.base + "/", timeout=3) as response:

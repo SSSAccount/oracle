@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Oracle — Manim-Web Export Test Harness</title>
+  <link rel="stylesheet" href="./manim-export.css">
+</head>
+<body>
+  <p class="eyebrow">Developer utility · Not part of Oracle's learner interface</p>
+  <h1>Manim-Web video export test</h1>
+  <p>Export the existing K₅ lesson scenes for visual review. This page is deliberately separate from the normal Math Lab experience.</p>
+
+  <section class="panel" aria-label="Video export controls">
+    <div class="controls">
+      <label for="lesson-kind">Lesson
+        <select id="lesson-kind">
+          <option value="construction">K₅ — Complete construction (51.5 s)</option>
+          <option value="associativity">K₅ — Focused e14 rotation (13 s)</option>
+        </select>
+      </label>
+      <label for="video-format">Format
+        <select id="video-format">
+          <option value="mp4">MP4</option>
+          <option value="webm">WebM</option>
+        </select>
+      </label>
+      <button id="export-video" type="button">Generate video</button>
+    </div>
+    <div class="preview-heading"><h2>Interactive preview</h2><p>Preview runs live at the player’s 30 FPS target in a reduced 760 px viewport with a 1× pixel-ratio cap. Video export is a separate frame-accurate render at 1280 × 800; it can take longer than real time.</p></div>
+    <div id="scene" aria-label="Preview of the selected Manim-Web lesson scene"></div>
+    <div class="preview-controls" aria-label="Preview playback controls">
+      <button id="preview-play" type="button" aria-pressed="false" disabled>Play preview</button>
+      <button id="preview-restart" class="secondary" type="button" disabled>Restart preview</button>
+      <span id="preview-state">Paused · 00:00</span>
+    </div>
+    <progress id="export-progress" max="1" value="0" aria-label="Video export progress"></progress>
+    <p id="status" role="status" aria-live="polite">Loading the construction scene…</p>
+  </section>
+
+  <p class="note warning">For local review only. This tool requires WebCodecs for frame-accurate export and is not part of the learner product. Export is a deterministic offline render, not a live-performance benchmark. It may take longer than the lesson duration. Do not include this developer utility in a production release.</p>
+  <script type="module" src="./manim-export.js"></script>
+</body>
+</html>

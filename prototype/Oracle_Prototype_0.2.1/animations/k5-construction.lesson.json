@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "lesson_id": "k5-associahedron-construction",
+  "kind": "construction",
+  "title": "Constructing the five-input associahedron",
+  "model": "assets/k5.json",
+  "root_vertex": "v14",
+  "duration_ms": 51500,
+  "steps": [
+    {
+      "id": "root-point",
+      "at_ms": 0,
+      "hold_ms": 3500,
+      "label": "01 / ONE PARENTHESIZATION",
+      "title": "One grouping has one address",
+      "description": "Vertex v14 represents ((((ab)c)d)e). Its canonical coordinate is fixed before drawing begins; the animation reveals the stored point rather than moving the mathematical vertex into place.",
+      "expression": "v14 · ((((ab)c)d)e)",
+      "vertices": [
+        "v14"
+      ],
+      "edges": [],
+      "facets": [],
+      "solid": false,
+      "footnote": "Oracle principle: keep a geometric point linked to its symbolic expression and stable ID.",
+      "video_caption": "v14 = ((((ab)c)d)e).",
+      "video_title": "One grouping, one vertex"
+    },
+    {
+      "id": "first-neighbours",
+      "at_ms": 3500,
+      "hold_ms": 4500,
+      "label": "02 / FIRST ROTATIONS",
+      "title": "An edge is one local associativity move",
+      "description": "The first three edges connect v14 to v09, v12 and v13. Each edge changes one neighbouring pair of parentheses while preserving the order of a, b, c, d and e.",
+      "expression": "v14 → v09, v12, v13",
+      "vertices": [
+        "v09",
+        "v12",
+        "v13"
+      ],
+      "edges": [
+        "e16",
+        "e20",
+        "e21"
+      ],
+      "facets": [],
+      "solid": false,
+      "footnote": "One edge = one permitted local rewrite.",
+      "video_caption": "Each edge changes one adjacent pair of parentheses.",
+      "video_title": "One edge, one rotation"
+    },
+    {
+      "id": "second-ring",
+      "at_ms": 8000,
+      "hold_ms": 6000,
+      "label": "03 / GROW THE NETWORK",
+      "title": "Follow the rotation graph outward",
+      "description": "Five more parenthesizations appear by applying one local rotation at a time. The camera changes only slightly after this branch is complete, to expose depth without spinning the object.",
+      "expression": "5 more vertices · 5 more edges",
+      "vertices": [
+        "v06",
+        "v08",
+        "v07",
+        "v10",
+        "v11"
+      ],
+      "edges": [
+        "e12",
+        "e14",
+        "e13",
+        "e18",
+        "e19"
+      ],
+      "facets": [],
+      "solid": false,
+      "footnote": "The vertices remain at their canonical coordinates.",
+      "video_caption": "Five more groupings appear, one rotation at a time.",
+      "video_title": "Grow the rotation graph"
+    },
+    {
+      "id": "complete-vertices",
+      "at_ms": 14000,
+      "hold_ms": 6000,
+      "label": "04 / ALL FOURTEEN VERTICES",
+      "title": "A spanning tree reaches all fourteen groupings",
+      "description": "The thirteen introduction edges form a connected scaffold that reaches every parenthesization. It is not yet the complete adjacency graph; eight further edges are still missing.",
+      "expression": "14 vertices · 13 spanning-tree edges",
+      "vertices": [
+        "v01",
+        "v03",
+        "v02",
+        "v04",
+        "v05"
+      ],
+      "edges": [
+        "e03",
+        "e07",
+        "e05",
+        "e09",
+        "e10"
+      ],
+      "facets": [],
+      "solid": false,
+      "footnote": "14 vertices · 13 edges · connected scaffold.",
+      "video_caption": "13 edges connect all 14 vertices in a spanning tree.",
+      "video_title": "Reach all 14 groupings"
+    },
+    {
+      "id": "complete-edges",
+      "at_ms": 20000,
+      "hold_ms": 5500,
+      "label": "05 / COMPLETE THE ROTATION GRAPH",
+      "title": "Complete the one-step rotation graph",
+      "description": "Eight remaining edges close the network. Every vertex has three neighbours, and each edge still represents one local associativity rotation.",
+      "expression": "V = 14 · E = 21",
+      "vertices": [],
+      "edges": [
+        "e01",
+        "e02",
+        "e04",
+        "e06",
+        "e08",
+        "e11",
+        "e15",
+        "e17"
+      ],
+      "facets": [],
+      "solid": false,
+      "footnote": "The complete one-skeleton has V = 14 and E = 21.",
+      "video_caption": "V = 14, E = 21; every vertex has degree 3.",
+      "video_title": "Complete the graph"
+    },
+    {
+      "id": "quadrilateral-facets",
+      "at_ms": 25500,
+      "hold_ms": 7500,
+      "label": "06 / THREE QUADRILATERALS",
+      "title": "A square: two independent rewrites commute",
+      "description": "On face f01, start at v01. Reassociate c(de) first along v01 → v02 → v07, or regroup a and b first along v01 → v06 → v07. Both routes reach v07 because the two local changes affect separate parts of the expression.",
+      "expression": "f01 · f02 · f03",
+      "vertices": [],
+      "edges": [],
+      "facets": [
+        "f01",
+        "f02",
+        "f03"
+      ],
+      "solid": false,
+      "footnote": "f01 · two routes, one destination: v01 → v02 → v07 = v01 → v06 → v07.",
+      "video_caption": "Two two-step paths lead from v01 to v07.",
+      "video_title": "Two routes, one destination"
+    },
+    {
+      "id": "pentagonal-facets",
+      "at_ms": 33000,
+      "hold_ms": 8500,
+      "label": "07 / SIX PENTAGONS",
+      "title": "A pentagon: five groupings of four inner blocks",
+      "description": "Face f04 keeps the outer a fixed and cycles through five parenthesizations of b, c, d and e. Each side is one local associativity rotation; the marker follows the complete five-edge boundary.",
+      "expression": "3 quadrilaterals + 6 pentagons",
+      "vertices": [],
+      "edges": [],
+      "facets": [
+        "f04",
+        "f05",
+        "f06",
+        "f07",
+        "f08",
+        "f09"
+      ],
+      "solid": false,
+      "footnote": "f04 · a pentagon-shaped coherence pattern, not a proof of categorical path equality.",
+      "video_caption": "Face f04 cycles through five inner groupings.",
+      "video_title": "The five-step pentagon"
+    },
+    {
+      "id": "solid",
+      "at_ms": 41500,
+      "hold_ms": 5500,
+      "label": "08 / REVEAL THE SOLID",
+      "title": "The rotation graph becomes a three-dimensional object",
+      "description": "The convex hull realises the canonical coordinates as a solid. The vertices do not move: the camera returns to a three-quarter view so the depth and polygonal boundary can be read together.",
+      "expression": "K₅ ⊂ ℝ³",
+      "vertices": [],
+      "edges": [],
+      "facets": [],
+      "solid": true,
+      "footnote": "The square and pentagon remain highlighted as different kinds of faces.",
+      "video_caption": "The convex hull forms the three-dimensional associahedron.",
+      "video_title": "Reveal the solid"
+    },
+    {
+      "id": "complete-object",
+      "at_ms": 47000,
+      "hold_ms": 4500,
+      "label": "09 / THE COMPLETED ASSOCIAHEDRON",
+      "title": "Why this belongs in Oracle",
+      "description": "The goal is more than drawing a polytope. Oracle should keep the picture linked to symbolic parenthesizations, stable vertex and edge IDs, local rewrite explanations and navigable face relations—so learners can explore mathematical meaning without relying on vision alone.",
+      "expression": "V = 14 · E = 21 · F = 9",
+      "vertices": [],
+      "edges": [],
+      "facets": [],
+      "solid": true,
+      "footnote": "The bundled model validates combinatorics and geometry; it does not prove categorical path equality.",
+      "video_caption": "K₅ links shapes, groupings and rewrite relations.",
+      "video_title": "Geometry meets symbols"
+    }
+  ]
+}

@@ -20,6 +20,10 @@ The five-input associahedron's combinatorial model and Loday coordinate realizat
 
 The JSON data in `assets/k5.json` is an Oracle-generated finite coordinate/adjacency/facet fixture for this mathematical object. These references are scholarly attribution; no third-party figure or source-code file from those papers is bundled.
 
+## Manim-Web (browser animation dependency)
+
+Oracle's Math Lab uses the `manim-web` npm package, pinned to version `0.42.0`, as a locally installed browser-side animation renderer. The package is distributed under the MIT licence and its upstream source repository is https://github.com/maloyan/manim-web. The package is not copied into this repository; `npm install` obtains it from the npm registry into the local `node_modules` directory. This notice records the dependency and does not make Oracle or other Oracle files MIT-licensed.
+
 ## Oracle project licence
 
 No project-wide open-source licence is declared by this package. The existing Oracle Git repository's project-licence decision remains undecided. Do not assume that all Oracle source code is MIT, Apache-2.0 or otherwise licensed for unrestricted reuse. The specific D-01/D-02 fixture licensing above remains in force regardless of the project-wide decision.

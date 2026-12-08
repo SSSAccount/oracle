@@ -1,0 +1,13 @@
+{
+  "name": "oracle-prototype",
+  "private": true,
+  "version": "0.2.1",
+  "description": "Optional local browser animation renderer for Oracle Math Lab",
+  "dependencies": {
+    "manim-web": "0.42.0"
+  },
+  "scripts": {
+    "test:lessons": "node --test animations/manim-web/*.test.js"
+  },
+  "type": "module"
+}

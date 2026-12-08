@@ -78,11 +78,17 @@ class WorkspaceAndContentTests(unittest.TestCase):
         self.assertNotIn('id="learning-video"', HTML)
 
     def test_guided_scene_controls_are_semantic_and_complete(self):
-        for control_id in ("lesson-play", "lesson-previous", "lesson-next", "lesson-progress", "lesson-speed"):
+        for control_id in ("lesson-play", "lesson-progress", "lesson-play-label"):
             self.assertIn(f'id="{control_id}"', HTML)
         self.assertIn('type="range"', HTML)
-        self.assertIn('aria-label="Guided lesson timeline"', HTML)
-        self.assertIn('aria-live="polite" id="lesson-step-title"', HTML)
+        self.assertIn('class="lesson-playback"', HTML)
+        self.assertIn('class="lesson-explanation"', HTML)
+        self.assertNotIn('id="lesson-previous"', HTML)
+        self.assertNotIn('id="lesson-next"', HTML)
+        self.assertNotIn('id="lesson-speed"', HTML)
+        self.assertIn('aria-label="Animation progress"', HTML)
+        self.assertIn('START ANIMATION', HTML)
+        self.assertIn('aria-live="polite" aria-atomic="true" class="lesson-reading"', HTML)
         self.assertIn('Read the lesson transcript', HTML)
         self.assertIn('role="group"', HTML)
         self.assertIn('tabindex="0"', HTML)
@@ -96,17 +102,18 @@ class WorkspaceAndContentTests(unittest.TestCase):
         self.assertIn('new URLSearchParams(window.location.search)', JS)
         self.assertIn('params.get("view") === "lesson"', JS)
 
-    def test_browser_and_manim_use_shared_lesson_manifest(self):
+    def test_browser_and_manim_web_use_canonical_model_and_manifests(self):
+        construction = json.loads((ROOT / "animations" / "k5-construction.lesson.json").read_text(encoding="utf-8"))
+        renderer = (ROOT / "animations" / "manim-web" / "k5-renderer.js").read_text(encoding="utf-8")
+        package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
         self.assertIn('/animations/k5-associativity/lesson.json', JS)
-        scene = (ROOT / "animations" / "k5-associativity" / "scene.py").read_text(encoding="utf-8")
-        self.assertIn('"animations/k5-associativity/lesson.json"', scene)
-        self.assertIn('"assets/k5.json"', scene)
-        self.assertIn("ThreeDScene", scene)
-        self.assertIn("ValueTracker", scene)
-        self.assertIn('"id": "t"', json.dumps(self.lesson.get("parameter", {})))
-        self.assertIn("const t =", JS)
-        self.assertIn("lesson.json", scene.lower())
-        self.assertIn("manim==0.22.1", (ROOT / "animations" / "k5-associativity" / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertIn('/animations/k5-construction.lesson.json', JS)
+        self.assertIn('affine_3d_coordinates', renderer)
+        self.assertIn('ConvexHull3D', renderer)
+        self.assertEqual(package["dependencies"]["manim-web"], "0.42.0")
+        self.assertEqual(construction["root_vertex"], "v14")
+        self.assertEqual(construction["duration_ms"], 51500)
+        self.assertIn("mountK5Manim", JS)
 
     def test_lesson_manifest_edge_matches_canonical_k5_dataset(self):
         self.assertEqual(self.lesson["duration_ms"], sum(step["hold_ms"] for step in self.lesson["steps"]))
@@ -129,7 +136,7 @@ class WorkspaceAndContentTests(unittest.TestCase):
         self.assertIn("not the graph-theoretic complete graph K5", HTML)
 
     def test_help_discloses_setup_boundaries_and_optional_manim(self):
-        for phrase in ("run_oracle.bat", "python3 run_oracle.py", "--port 9000", "100 KB", "127.0.0.1", "ManimCE is optional", "does not execute Python or run Manim"):
+        for phrase in ("run_oracle.bat", "python3 run_oracle.py", "--port 9000", "100 KB", "127.0.0.1", "Manim-Web", "npm install", "ManimCE is not part of the prototype runtime"):
             self.assertIn(phrase, HTML)
         self.assertIn("commutativity", HTML)
 
@@ -139,9 +146,11 @@ class WorkspaceAndContentTests(unittest.TestCase):
         self.assertIn("v08", transcript)
         self.assertIn("v09", transcript)
         self.assertIn("The order of the five inputs", transcript)
+        construction = (ROOT / "animations" / "k5-construction.transcript.md").read_text(encoding="utf-8")
+        self.assertIn("spanning tree", construction)
+        self.assertIn("convex hull", construction)
         readme = (lesson_dir / "README.md").read_text(encoding="utf-8")
-        self.assertIn("synchronized captions", readme)
-        self.assertIn("accessibility validation", readme)
+        self.assertIn("Manim-Web", readme)
 
     def test_ids_are_unique_and_no_stale_workspace_links_remain(self):
         duplicates = {item for item in self.parsed.ids if self.parsed.ids.count(item) > 1}

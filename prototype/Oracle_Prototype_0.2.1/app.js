@@ -1,3 +1,6 @@
+import { validateK5Lesson } from "./animations/manim-web/lesson-contract.js";
+import { hasTimelineFinished, resolveSceneStartTime } from "./animations/manim-web/playback-contract.js";
+
 "use strict";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -164,6 +167,7 @@ function selectVertex(id) {
     : active?.closest?.("#adjacent-list") ? "adjacent" : null;
   state.selectedVertex = id;
   state.selectedFacet = null;
+  manimRenderer?.selectVertex?.(id);
   renderK5();
   // Re-rendering SVG/index buttons must not strand keyboard users on the document body.
   if (focusZone === "lesson") document.querySelector(`#lesson-stage [data-vertex="${id}"]`)?.focus();
@@ -477,9 +481,17 @@ let lessonTime = 0;
 let lessonPlaying = false;
 let lessonFrame = 0;
 let lessonLastFrame = 0;
+let lessonUiInterval = 0;
 let lessonRenderSignature = null;
 let lessonRenderedStepId = null;
+let lessonControlSignature = null;
+const LESSON_UI_SYNC_INTERVAL_MS = 100;
 let lessonMovingDot = null;
+let manimRenderer = null;
+let manimRendererModule = null;
+let manimMountGeneration = 0;
+let lessonBackwardScrubPending = false;
+let manimSceneHasPlayed = false;
 
 function formatLessonTime(milliseconds) {
   const seconds = Math.max(0, Math.floor(milliseconds / 1000));
@@ -500,14 +512,79 @@ function lessonStepIndex(step) {
   return lessonManifest.steps.findIndex(item => item.id === step.id);
 }
 
-function setLessonTime(milliseconds) {
+function updateLessonProgressUI() {
   if (!lessonManifest) return;
-  lessonTime = Math.max(0, Math.min(lessonManifest.duration_ms, Number(milliseconds) || 0));
   const progress = $("#lesson-progress");
-  if (progress) progress.value = String(lessonTime);
+  if (progress) {
+    progress.value = String(Math.round(lessonTime));
+    progress.setAttribute("aria-valuetext", `${formatLessonTime(lessonTime)} of ${formatLessonTime(lessonManifest.duration_ms)}`);
+  }
   const time = $("#lesson-time");
   if (time) time.textContent = `${formatLessonTime(lessonTime)} / ${formatLessonTime(lessonManifest.duration_ms)}`;
+}
+
+function stopLessonUiSync() {
+  if (lessonUiInterval) window.clearInterval(lessonUiInterval);
+  lessonUiInterval = 0;
+}
+
+async function setLessonTime(milliseconds, { forceFreshScene = false } = {}) {
+  if (!lessonManifest) return;
+  const previousTime = manimRenderer?.player?.timeline?.getCurrentTime?.();
+  if (lessonPlaying) pauseLesson();
+  lessonTime = Math.max(0, Math.min(lessonManifest.duration_ms, Number(milliseconds) || 0));
+
+  const requestedTime = lessonTime / 1000;
+  const isBackwardSeek = Number.isFinite(previousTime) && requestedTime < previousTime - 0.0001;
+  if (manimRenderer && (forceFreshScene || isBackwardSeek)) {
+    // Manim-Web animation instances retain mobject snapshots and in-place
+    // colour/geometry mutations. Rewind by rebuilding the player/scene, not
+    // by seeking the already-mutated objects back through the timeline.
+    await mountManimRenderer({ initialTime: requestedTime });
+  } else {
+    // Seeking is an explicit user action. Never use seek() as the playback clock.
+    manimRenderer?.player?.seek?.(requestedTime);
+  }
+  updateLessonProgressUI();
   renderLessonScene(lessonTime);
+}
+
+function updateLessonReading(step) {
+  if (!step || lessonRenderedStepId === step.id) return;
+  const label = $("#lesson-step-label"), title = $("#lesson-step-title");
+  const description = $("#lesson-step-description"), expression = $("#lesson-expression");
+  const takeaway = $("#lesson-step-takeaway");
+  if (label) label.textContent = step.label;
+  if (title) title.textContent = step.title;
+  if (description) description.textContent = step.description;
+  if (expression) expression.textContent = step.expression;
+  if (takeaway) takeaway.textContent = step.footnote || step.expression;
+  lessonRenderedStepId = step.id;
+}
+
+function updateLessonControls(stepIndex, isReducedMotion) {
+  if (!lessonManifest) return;
+  const isComplete = lessonTime >= lessonManifest.duration_ms ||
+    hasTimelineFinished(manimRenderer?.player?.timeline);
+  const signature = `${lessonPlaying}:${isComplete}:${isReducedMotion}:${lessonTime > 0}`;
+  if (signature === lessonControlSignature) return;
+  lessonControlSignature = signature;
+
+  const stateLabel = $("#lesson-scene-state");
+  if (stateLabel) stateLabel.textContent = lessonPlaying ? "PLAYING" : isComplete ? "COMPLETE" : "READY";
+  const play = $("#lesson-play");
+  const playLabel = $("#lesson-play-label");
+  const playIcon = $("#lesson-play-icon");
+  if (play) {
+    const label = lessonPlaying ? "PAUSE" : isReducedMotion ? "NEXT STAGE" : isComplete ? "PLAY AGAIN" : lessonTime > 0 ? "RESUME" : "START ANIMATION";
+    const aria = lessonPlaying ? "Pause guided animation"
+      : isReducedMotion ? "Show the next completed stage without animation"
+      : isComplete ? "Play the guided animation again"
+      : lessonTime > 0 ? "Resume guided animation" : "Start guided animation";
+    if (playLabel) playLabel.textContent = label;
+    if (playIcon) playIcon.textContent = lessonPlaying ? "Ⅱ" : isReducedMotion ? "↦" : "▶";
+    play.setAttribute("aria-label", aria);
+  }
 }
 
 function renderLessonScene(milliseconds) {
@@ -518,6 +595,21 @@ function renderLessonScene(milliseconds) {
   const stepIndex = lessonStepIndex(step);
   const nextStep = lessonManifest.steps[stepIndex + 1] || null;
   const isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  updateLessonControls(stepIndex, isReducedMotion);
+  updateLessonReading(step);
+  if (manimRenderer) {
+    if (!svg.hidden) {
+      svg.hidden = true;
+      svg.replaceChildren();
+    }
+    return;
+  }
+  if (lessonManifest.kind === "construction") {
+    svg.hidden = false;
+    renderConstructionFallback(step, stepIndex);
+    return;
+  }
+  svg.hidden = false;
   const edge = state.data.edges.find(item => item.id === lessonManifest.edge_id);
   if (!edge) return;
 
@@ -585,10 +677,12 @@ function renderLessonScene(milliseconds) {
       const stepTitle = $("#lesson-step-title");
       const description = $("#lesson-step-description");
       const expression = $("#lesson-expression");
+      const takeaway = $("#lesson-step-takeaway");
       if (stepLabel) stepLabel.textContent = step.label;
       if (stepTitle) stepTitle.textContent = step.title;
       if (description) description.textContent = step.description;
       if (expression) expression.textContent = step.expression;
+      if (takeaway) takeaway.textContent = step.footnote || step.expression;
       lessonRenderedStepId = step.id;
     }
   }
@@ -609,68 +703,150 @@ function renderLessonScene(milliseconds) {
     lessonMovingDot = null;
   }
 
-  const stateLabel = $("#lesson-scene-state");
-  if (stateLabel) stateLabel.textContent = lessonPlaying ? "PLAYING" : "PAUSED";
-  const play = $("#lesson-play");
-  if (play) {
-    if (lessonPlaying) {
-      play.textContent = "PAUSE";
-      play.setAttribute("aria-label", "Pause guided lesson");
-    } else if (isReducedMotion) {
-      play.textContent = "NEXT STEP";
-      play.setAttribute("aria-label", "Advance one step (reduced motion is enabled)");
-    } else {
-      play.textContent = "PLAY";
-      play.setAttribute("aria-label", "Play guided lesson");
-    }
-  }
-  const previous = $("#lesson-previous");
-  const next = $("#lesson-next");
-  if (previous) previous.disabled = stepIndex === 0;
-  if (next) next.disabled = stepIndex === lessonManifest.steps.length - 1;
+
 }
+function renderConstructionFallback(step, stepIndex) {
+  const svg = $("#lesson-stage");
+  if (!svg) return;
+  const signature = `construction:${step.id}:${state.selectedVertex}`;
+  if (signature === lessonRenderSignature) return;
+  const priorSteps = lessonManifest.steps.slice(0, stepIndex + 1);
+  const vertexIds = new Set(priorSteps.flatMap(item => item.vertices));
+  const edgeIds = new Set(priorSteps.flatMap(item => item.edges));
+  const facetIds = new Set(priorSteps.flatMap(item => item.facets));
+  const points = new Map(state.data.vertices.map(vertex => [vertex.id, projectVertex(vertex)]));
+  svg.replaceChildren();
+  const facetLayer = svgElement("g", { "aria-hidden": "true" });
+  for (const facet of state.data.facets.filter(item => facetIds.has(item.id))) {
+    facetLayer.append(svgElement("polygon", {
+      points: facet.boundary.map(id => points.get(id)).map(point => `${point.x},${point.y}`).join(" "),
+      class: "lesson-construction-facet",
+    }));
+  }
+  svg.append(facetLayer);
+  const edgeLayer = svgElement("g", { "aria-hidden": "true" });
+  for (const edge of state.data.edges.filter(item => edgeIds.has(item.id))) {
+    const a = points.get(edge.source), b = points.get(edge.target);
+    edgeLayer.append(svgElement("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: "lesson-edge" }));
+  }
+  svg.append(edgeLayer);
+  const vertexLayer = svgElement("g");
+  for (const vertex of state.data.vertices.filter(item => vertexIds.has(item.id))) {
+    const point = points.get(vertex.id);
+    const selected = vertex.id === state.selectedVertex;
+    const group = svgElement("g", {
+      role: "button", tabindex: "0", "data-vertex": vertex.id,
+      "aria-label": `${vertex.id}, ${vertex.parenthesization}`,
+      "aria-pressed": String(selected),
+    });
+    group.append(svgElement("circle", { cx: point.x, cy: point.y, r: 15, class: "lesson-vertex-hitarea", "aria-hidden": "true" }));
+    group.append(svgElement("circle", { cx: point.x, cy: point.y, r: selected ? 9 : 6, class: `lesson-vertex${selected ? " is-selected" : ""}` }));
+    group.append(svgElement("text", { x: point.x + 12, y: point.y - 9, class: "lesson-vertex-label" }, vertex.id.toUpperCase()));
+    group.addEventListener("click", () => selectVertex(vertex.id));
+    group.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectVertex(vertex.id); }
+    });
+    vertexLayer.append(group);
+  }
+  svg.append(vertexLayer);
+  updateLessonReading(step);
+  lessonRenderSignature = signature;
+}
+
 function pauseLesson() {
+  const player = manimRenderer?.player;
+  const currentTime = player?.timeline?.getCurrentTime?.();
+  if (Number.isFinite(currentTime) && lessonManifest) {
+    lessonTime = Math.max(0, Math.min(lessonManifest.duration_ms, currentTime * 1000));
+  }
   lessonPlaying = false;
+  player?.pause?.();
+  stopLessonUiSync();
   if (lessonFrame) cancelAnimationFrame(lessonFrame);
   lessonFrame = 0;
   lessonLastFrame = 0;
+  updateLessonProgressUI();
   renderLessonScene(lessonTime);
 }
 
+function syncManimLessonUI() {
+  if (!lessonManifest || !manimRenderer?.player) return;
+  const player = manimRenderer.player;
+  const currentTime = player.timeline?.getCurrentTime?.();
+  if (hasTimelineFinished(player.timeline)) {
+    // The Player owns the authoritative completion boundary; snap the UI
+    // clock to the manifest endpoint before exposing Play Again.
+    lessonTime = lessonManifest.duration_ms;
+  } else if (Number.isFinite(currentTime)) {
+    lessonTime = Math.max(0, Math.min(lessonManifest.duration_ms, currentTime * 1000));
+  }
+  updateLessonProgressUI();
+  const step = lessonStepAt(lessonTime);
+  updateLessonReading(step);
+  updateLessonControls(lessonStepIndex(step), window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (!player.isPlaying) {
+    lessonPlaying = false;
+    stopLessonUiSync();
+    updateLessonControls(lessonStepIndex(step), window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+}
+
 function advanceLessonFrame(timestamp) {
-  if (!lessonPlaying || !lessonManifest) return;
+  if (!lessonPlaying || !lessonManifest || manimRenderer) return;
   if (!lessonLastFrame) lessonLastFrame = timestamp;
   const delta = timestamp - lessonLastFrame;
   lessonLastFrame = timestamp;
-  const speed = Number($("#lesson-speed")?.value || 1);
-  const nextTime = lessonTime + delta * speed;
+  const nextTime = lessonTime + delta;
   if (nextTime >= lessonManifest.duration_ms) {
     lessonTime = lessonManifest.duration_ms;
     pauseLesson();
-    setLessonTime(lessonTime);
+    updateLessonProgressUI();
     return;
   }
   lessonTime = nextTime;
-  const progress = $("#lesson-progress");
-  if (progress) progress.value = String(Math.round(lessonTime / 100) * 100);
-  const time = $("#lesson-time");
-  if (time) time.textContent = `${formatLessonTime(lessonTime)} / ${formatLessonTime(lessonManifest.duration_ms)}`;
+  updateLessonProgressUI();
   renderLessonScene(lessonTime);
   lessonFrame = requestAnimationFrame(advanceLessonFrame);
 }
 
-function playLesson() {
+function toggleLessonPlayback() {
+  const playerState = manimRenderer?.player?.isPlaying;
+  const isPlaying = typeof playerState === "boolean" ? playerState : lessonPlaying;
+  if (isPlaying) pauseLesson();
+  else void playLesson();
+}
+
+async function playLesson() {
   if (!lessonManifest) return;
-  if (lessonTime >= lessonManifest.duration_ms) setLessonTime(0);
+  const isAtBeginningAfterPlayback = Boolean(manimRenderer && manimSceneHasPlayed && lessonTime <= 0);
+  const timelineCompleted = hasTimelineFinished(manimRenderer?.player?.timeline);
+  if (lessonTime >= lessonManifest.duration_ms || timelineCompleted || isAtBeginningAfterPlayback) {
+    // A completed or externally rewound Manim scene may still contain visual
+    // mutations from later stages. Rebuild explicitly even when its clock is
+    // already zero, then start from canonical mobjects.
+    await setLessonTime(0, { forceFreshScene: true });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  }
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const current = lessonStepAt(lessonTime);
     const next = lessonManifest.steps[lessonStepIndex(current) + 1];
-    if (next) setLessonTime(next.at_ms);
+    if (next) setLessonTime(Math.max(next.at_ms, next.at_ms + next.hold_ms - 1));
     else setLessonTime(0);
     return;
   }
   lessonPlaying = true;
   lessonLastFrame = 0;
+  updateLessonControls(lessonStepIndex(lessonStepAt(lessonTime)), false);
+  if (manimRenderer?.player?.play) {
+    // Remember that a later return to time zero requires canonical replay.
+    manimSceneHasPlayed = true;
+    // Let Manim-Web own the animation clock and its single scene-render loop.
+    manimRenderer.player.play();
+    stopLessonUiSync();
+    lessonUiInterval = window.setInterval(syncManimLessonUI, LESSON_UI_SYNC_INTERVAL_MS);
+    syncManimLessonUI();
+    return;
+  }
   renderLessonScene(lessonTime);
   lessonFrame = requestAnimationFrame(advanceLessonFrame);
 }
@@ -839,6 +1015,8 @@ function setMathMode(mode) {
   const lessonStage = $("#lesson-stage-view");
   const controls = $(".visual-controls");
   const representation = $("#representation-switch");
+  const explorerGrid = $(".explorer-grid");
+  if (explorerGrid) explorerGrid.classList.toggle("is-guided", mode === "lesson");
   if (exploreStage) exploreStage.hidden = mode !== "explore";
   if (lessonStage) lessonStage.hidden = mode !== "lesson";
   if (controls) controls.hidden = mode !== "explore";
@@ -849,31 +1027,104 @@ function setMathMode(mode) {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  if (mode === "lesson") renderLessonScene(lessonTime);
+  if (mode === "lesson") {
+    renderLessonScene(lessonTime);
+    mountManimRenderer();
+  }
 }
 
-async function loadLessonManifest() {
-  const response = await fetch("/animations/k5-associativity/lesson.json");
+function validateLessonManifest(manifest) {
+  return validateK5Lesson(state.data, manifest);
+}
+
+async function loadLessonManifest(kind = "construction") {
+  const path = kind === "associativity"
+    ? "/animations/k5-associativity/lesson.json"
+    : "/animations/k5-construction.lesson.json";
+  const response = await fetch(path);
   if (!response.ok) throw new Error(`Lesson manifest request failed (${response.status})`);
   const manifest = await response.json();
-  if (manifest.schema_version !== 1 || !Array.isArray(manifest.steps) || manifest.steps.length < 2) {
-    throw new Error("Unsupported or incomplete lesson manifest");
-  }
-  const expectedDuration = manifest.steps.reduce((sum, step) => sum + step.hold_ms, 0);
-  if (expectedDuration !== manifest.duration_ms || manifest.steps[0].at_ms !== 0) {
-    throw new Error("Lesson timeline duration does not match the scene steps");
-  }
-  if (manifest.steps.some((step, index) => !step.id || !Number.isFinite(step.at_ms) || !Number.isFinite(step.hold_ms) || (index > 0 && step.at_ms !== manifest.steps[index - 1].at_ms + manifest.steps[index - 1].hold_ms))) {
-    throw new Error("Lesson steps are not a contiguous deterministic timeline");
-  }
-  const edge = state.data.edges.find(item => item.id === manifest.edge_id);
-  if (!edge || edge.source !== manifest.source_vertex || edge.target !== manifest.target_vertex) {
-    throw new Error("Lesson manifest edge does not match the canonical K₅ graph");
-  }
+  validateLessonManifest(manifest);
+  stopLessonUiSync();
+  if (lessonFrame) cancelAnimationFrame(lessonFrame);
+  manimRenderer?.player?.pause?.();
+  manimRenderer?.dispose?.();
+  manimRenderer = null;
   lessonManifest = manifest;
-  $("#lesson-progress").max = String(manifest.duration_ms);
-  $("#lesson-time").textContent = `00:00 / ${formatLessonTime(manifest.duration_ms)}`;
-  renderLessonScene(lessonTime);
+  state.selectedVertex = kind === "construction" ? manifest.root_vertex : manifest.source_vertex;
+  if (lessonFrame) cancelAnimationFrame(lessonFrame);
+  lessonFrame = 0;
+  lessonLastFrame = 0;
+  lessonTime = 0;
+  lessonBackwardScrubPending = false;
+  manimSceneHasPlayed = false;
+  lessonPlaying = false;
+  lessonRenderSignature = null;
+  lessonRenderedStepId = null;
+  lessonControlSignature = null;
+  $("#lesson-progress").max = manifest.duration_ms;
+  updateLessonProgressUI();
+  $("#lesson-stage-meta").textContent = kind === "construction" ? "K₅ · FIVE INPUTS · COMPLETE CONSTRUCTION" : "K₅ · FIVE INPUTS · EDGE E14";
+  $("#lesson-stage-instructions").textContent = kind === "construction"
+    ? "The construction begins at v14 and progressively reveals all canonical vertices, rotation edges, polygonal facets and the complete solid."
+    : "Follow edge e14 from v08 to v09. The local rewrite changes a(bc) into (ab)c while preserving the order of all five inputs.";
+  $("#lesson-transcript-link").href = kind === "construction" ? "/animations/k5-construction.transcript.md" : "/animations/k5-associativity/transcript.md";
+  $("#lesson-select").value = kind;
+  renderK5();
+  renderLessonScene(0);
+  if (!$("#lesson-stage-view").hidden) mountManimRenderer();
+}
+
+async function mountManimRenderer({ initialTime } = {}) {
+  const generation = ++manimMountGeneration;
+  const previousTime = manimRenderer?.player?.timeline?.getCurrentTime?.();
+  const mountTime = resolveSceneStartTime({
+    requestedTime: initialTime,
+    previousTime,
+    fallbackTime: lessonTime / 1000,
+  });
+  if (lessonManifest) {
+    lessonTime = Math.max(0, Math.min(lessonManifest.duration_ms, mountTime * 1000));
+  }
+  stopLessonUiSync();
+  lessonPlaying = false;
+  manimRenderer?.dispose?.();
+  manimRenderer = null;
+  const container = $("#manim-stage");
+  const fallback = $("#lesson-stage");
+  const status = $("#manim-status");
+  container.hidden = false;
+  fallback.hidden = true;
+  fallback.replaceChildren();
+  status.hidden = true;
+  lessonRenderSignature = null;
+
+  try {
+    if (!manimRendererModule) manimRendererModule = await import("./animations/manim-web/k5-renderer.js");
+    const mounted = await manimRendererModule.mountK5Manim(container, state.data, lessonManifest, {
+      initialTime: mountTime,
+    });
+    if (generation !== manimMountGeneration) {
+      mounted.dispose?.();
+      return;
+    }
+    manimRenderer = mounted;
+    manimSceneHasPlayed = false;
+    fallback.hidden = true;
+    fallback.replaceChildren();
+    status.hidden = true;
+    manimRenderer.selectVertex?.(state.selectedVertex);
+    manimRenderer.player?.seek?.(lessonTime / 1000);
+  } catch (error) {
+    if (generation !== manimMountGeneration) return;
+    console.warn("Manim-Web is unavailable; retaining the accessible structural lesson view.", error);
+    container.hidden = true;
+    fallback.hidden = false;
+    status.hidden = false;
+    status.textContent = "The 3D renderer is unavailable. The structural lesson remains available.";
+    lessonRenderSignature = null;
+    renderLessonScene(lessonTime);
+  }
 }
 
 function bindLessonControls() {
@@ -884,39 +1135,73 @@ function bindLessonControls() {
     a2SelectedBasis = Number(button.dataset.a2Basis);
     renderA2Representation();
   }));
-  $("#lesson-play").addEventListener("click", () => lessonPlaying ? pauseLesson() : playLesson());
-  $("#lesson-previous").addEventListener("click", () => {
-    pauseLesson();
-    const current = lessonStepAt(lessonTime);
-    const previous = lessonManifest?.steps[Math.max(0, lessonStepIndex(current) - 1)];
-    if (previous) setLessonTime(previous.at_ms);
+  $("#lesson-play").addEventListener("click", toggleLessonPlayback);
+  $("#lesson-progress").addEventListener("input", event => {
+    const requestedMilliseconds = Math.max(0, Math.min(
+      lessonManifest?.duration_ms || 0,
+      Number(event.target.value) || 0,
+    ));
+    const playerTime = manimRenderer?.player?.timeline?.getCurrentTime?.();
+    const requestedTime = requestedMilliseconds / 1000;
+    const isBackwardSeek = Number.isFinite(playerTime) && requestedTime < playerTime - 0.0001;
+
+    if (lessonBackwardScrubPending || isBackwardSeek) {
+      // Coalesce a drag that moves backwards: rebuilding on every input event
+      // would churn WebGL contexts. The fresh scene is created once on change.
+      if (lessonPlaying) pauseLesson();
+      lessonBackwardScrubPending = true;
+      lessonTime = requestedMilliseconds;
+      updateLessonProgressUI();
+      const step = lessonStepAt(lessonTime);
+      updateLessonControls(lessonStepIndex(step), window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      updateLessonReading(step);
+      return;
+    }
+    void setLessonTime(requestedMilliseconds);
   });
-  $("#lesson-next").addEventListener("click", () => {
-    pauseLesson();
-    const current = lessonStepAt(lessonTime);
-    const next = lessonManifest?.steps[Math.min(lessonManifest.steps.length - 1, lessonStepIndex(current) + 1)];
-    if (next) setLessonTime(next.at_ms);
+  $("#lesson-progress").addEventListener("change", event => {
+    if (!lessonBackwardScrubPending) return;
+    lessonBackwardScrubPending = false;
+    void setLessonTime(Number(event.target.value), { forceFreshScene: true });
   });
-  $("#lesson-progress").addEventListener("input", event => { pauseLesson(); setLessonTime(Number(event.target.value)); });
-  $("#lesson-speed").addEventListener("change", () => renderLessonScene(lessonTime));
+  $("#lesson-select").addEventListener("change", event => { pauseLesson(); loadLessonManifest(event.target.value).catch(error => console.error("Unable to load selected K5 lesson.", error)); });
+  $("#manim-stage").addEventListener("keydown", event => {
+    const supported = [" ", "k", "ArrowLeft", "ArrowRight", "Home", "End"];
+    if (!supported.includes(event.key)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.key === " " || event.key.toLowerCase() === "k") {
+      toggleLessonPlayback();
+      return;
+    }
+    pauseLesson();
+    if (event.key === "Home") { setLessonTime(0); return; }
+    if (event.key === "End") { setLessonTime(lessonManifest.duration_ms); return; }
+    const current = lessonStepAt(lessonTime);
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    const targetIndex = Math.max(0, Math.min(lessonManifest.steps.length - 1, lessonStepIndex(current) + direction));
+    const targetStep = lessonManifest.steps[targetIndex];
+    setLessonTime(targetIndex === 0 ? 0 : targetStep.at_ms + targetStep.hold_ms - 1);
+  }, true);
   $("#lesson-stage").addEventListener("keydown", event => {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       const step = lessonStepAt(lessonTime);
       const direction = event.key === "ArrowRight" ? 1 : -1;
-      const next = lessonManifest?.steps[Math.max(0, Math.min(lessonManifest.steps.length - 1, lessonStepIndex(step) + direction))];
-      pauseLesson(); if (next) setLessonTime(next.at_ms);
+      const nextIndex = Math.max(0, Math.min(lessonManifest.steps.length - 1, lessonStepIndex(step) + direction));
+      const next = lessonManifest?.steps[nextIndex];
+      pauseLesson(); if (next) setLessonTime(nextIndex === 0 ? 0 : next.at_ms + next.hold_ms - 1);
     }
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pauseLesson(); });
-  window.addEventListener("pagehide", pauseLesson);
+  window.addEventListener("pagehide", () => { pauseLesson(); manimRenderer?.dispose?.(); });
 }
 
 async function initialize() {
   bindK5Controls(); bindDiagramControls(); bindLessonControls();
   try {
     await loadK5();
-    await loadLessonManifest();
+    await loadLessonManifest("construction");
   } catch (error) {
     const stage = $("#k5-stage");
     if (stage) stage.replaceChildren(svgElement("text", { x: 30, y: 50, fill: "#c0a5b3" }, error.message));

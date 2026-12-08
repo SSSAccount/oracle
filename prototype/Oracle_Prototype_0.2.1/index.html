@@ -7,7 +7,7 @@
 <meta content="Oracle is an accessible mathematical learning environment for exploring the five-input associahedron and reading bounded tikz-cd source as structure." name="description"/>
 <title>oracle — Mathematics, made navigable</title>
 <link href="styles.css" rel="stylesheet"/>
-<script defer="" src="app.js"></script>
+<script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -17,7 +17,7 @@
 </header>
 <main id="top">
 <section aria-labelledby="page-title" class="intro" id="overview">
-<div class="intro-kicker"><p class="eyebrow">ORACLE / MATHEMATICAL LEARNING ENVIRONMENT</p><span class="edition">LOCAL RESEARCH BUILD · 05 DEC 2026</span></div>
+<div class="intro-kicker"><p class="eyebrow">ORACLE / MATHEMATICAL LEARNING ENVIRONMENT</p><span class="edition">LOCAL RESEARCH BUILD · 06 DEC 2026</span></div>
 <h1 id="page-title">Mathematics,<br/><em>made navigable.</em></h1>
 <p class="intro-copy">Explore mathematical objects, follow guided explanations, and inspect the structure behind them.</p>
 </section>
@@ -46,15 +46,26 @@
 <svg aria-label="Interactive projection of the five-input K₅ associahedron. Focus this diagram and use arrow keys to rotate, plus and minus to zoom, and zero to reset. Select a vertex to inspect it." focusable="true" id="k5-stage" role="group" tabindex="0" viewbox="0 0 760 560"></svg>
 <div aria-hidden="true" class="axis-mark"><span>X</span><span>Y</span><span>Z</span></div>
 </div><div class="lesson-stage-view" hidden="" id="lesson-stage-view">
-<div class="lesson-stage-heading"><div><span class="detail-label">GUIDED ASSOCIATIVITY LESSON</span><p class="lesson-stage-meta" id="lesson-stage-meta">K₅ · FIVE INPUTS · EDGE E14</p></div><span class="scene-state" id="lesson-scene-state">PAUSED</span></div>
-<svg aria-describedby="lesson-stage-instructions" aria-label="Interactive lesson view of the five-input associahedron. Select a vertex to inspect it. The timeline highlights the chosen associativity rotation." id="lesson-stage" role="group" tabindex="0" viewbox="0 0 760 520"></svg>
-<div class="lesson-reading"><div><span class="detail-label" id="lesson-step-label">STEP 01 / THE OBJECT</span><h3 aria-live="polite" id="lesson-step-title">Fourteen parenthesizations</h3></div><p id="lesson-step-description">Each vertex represents a full parenthesization of five ordered inputs.</p><div class="lesson-expression" id="lesson-expression">((a(bc))(de)) <span aria-hidden="true">→</span> (((ab)c)(de))</div></div>
-<p class="lesson-stage-instructions" id="lesson-stage-instructions">Select any vertex marker or label to update the inspector. This lesson demonstrates one rotation only: e14 from v08 to v09. Selecting another vertex does not change the lesson transition.</p><a class="lesson-transcript-link" href="/animations/k5-associativity/transcript.md">Read the lesson transcript ↗</a>
-<div aria-label="Guided scene playback controls" class="lesson-player-controls">
-<div class="lesson-player-actions"><button aria-label="Previous lesson step" class="transport-button" id="lesson-previous" type="button">PREVIOUS</button><button aria-label="Play guided lesson" class="transport-button transport-primary" id="lesson-play" type="button">PLAY</button><button aria-label="Next lesson step" class="transport-button" id="lesson-next" type="button">NEXT</button></div>
-<div class="lesson-timeline"><label class="lesson-scrubber-label" for="lesson-progress"><span>SCENE TIMELINE</span><span id="lesson-time">00:00 / 00:13</span></label><input aria-label="Guided lesson timeline" class="lesson-progress" id="lesson-progress" max="13000" min="0" step="100" type="range" value="0"/></div>
-<div class="lesson-speed"><label class="lesson-speed-label" for="lesson-speed">SPEED</label><select id="lesson-speed"><option value="0.5">0.5×</option><option selected="" value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+<div class="lesson-stage-heading"><div><span class="detail-label">GUIDED MATHEMATICAL ANIMATION</span><p class="lesson-stage-meta" id="lesson-stage-meta">K₅ · FIVE INPUTS · COMPLETE CONSTRUCTION</p></div><span class="scene-state" id="lesson-scene-state">READY</span></div>
+<div class="lesson-choice"><label for="lesson-select">LESSON</label><select id="lesson-select"><option value="construction">Constructing the five-input associahedron</option><option value="associativity">One local associativity rotation</option></select></div>
+<p class="lesson-stage-instructions" id="lesson-stage-instructions">The construction begins at v14 and progressively reveals the canonical vertices, rotation edges, polygonal facets and complete three-dimensional solid. Select a vertex in the inspector or structural index to inspect its parenthesization and incidence data.</p>
+<div aria-describedby="lesson-stage-instructions" aria-labelledby="lesson-stage-meta" class="manim-stage" hidden id="manim-stage" role="group" tabindex="0"></div><p class="manim-status" hidden id="manim-status" role="status"></p>
+<svg aria-describedby="lesson-stage-instructions" aria-label="Fallback structural projection of the five-input associahedron. Select a vertex to inspect it." hidden id="lesson-stage" role="group" tabindex="0" viewbox="0 0 760 520"></svg>
+<div aria-label="Guided animation controls" class="lesson-playback">
+  <button aria-label="Start guided animation" class="lesson-start-button" id="lesson-play" type="button"><span aria-hidden="true" class="lesson-play-icon" id="lesson-play-icon">▶</span><span id="lesson-play-label">START ANIMATION</span></button>
+  <div class="lesson-progress-block"><label class="visually-hidden" for="lesson-progress">Animation progress</label><input aria-label="Animation progress" aria-valuetext="00:00 of 00:51" class="lesson-progress" id="lesson-progress" max="51500" min="0" step="50" type="range" value="0"><output class="lesson-time" for="lesson-progress" id="lesson-time">00:00 / 00:51</output></div>
 </div>
+<section aria-labelledby="lesson-step-title" class="lesson-explanation">
+  <div aria-live="polite" aria-atomic="true" class="lesson-reading">
+    <div class="lesson-reading-heading"><span class="detail-label" id="lesson-step-label">01 / ONE PARENTHESIZATION</span><h3 id="lesson-step-title">Begin with one possible grouping</h3></div>
+    <div class="lesson-reading-copy">
+      <p id="lesson-step-description">Each vertex represents a full parenthesization of five ordered inputs.</p>
+      <div class="lesson-reading-takeaway"><span>KEY IDEA</span><p id="lesson-step-takeaway">A point is tied to one precise parenthesization.</p></div>
+    </div>
+    <div class="lesson-expression-region"><span class="detail-label">MATHEMATICAL RECORD</span><div class="lesson-expression" id="lesson-expression">v14 · ((((ab)c)d)e)</div></div>
+  </div>
+  <details class="lesson-context"><summary>ABOUT THIS LESSON</summary><div class="lesson-context-body"><a class="lesson-transcript-link" id="lesson-transcript-link" href="/animations/k5-construction.transcript.md">Read the lesson transcript ↗</a></div></details>
+</section>
 </div>
 <div class="visual-controls">
 <div class="control-cluster">
@@ -166,8 +177,9 @@
 <ul>
 <li>Python 3.10 or newer.</li>
 <li>A modern desktop browser with JavaScript enabled.</li>
+<li>Node.js and npm for the one-time Manim-Web installation.</li>
 <li>No Python packages need to be installed; the application server uses the Python standard library.</li>
-<li>No internet connection is required after you have the extracted application folder.</li>
+<li>Internet access is required once to install the Manim-Web package; normal use is local afterward.</li>
 </ul>
 </div></details>
 <details class="help-disclosure"><summary><span class="help-number">02 / WINDOWS</span><strong>Install and launch</strong></summary><div class="help-disclosure-body">
@@ -191,8 +203,8 @@ python3 run_oracle.py --no-browser</code></pre>
 <details class="help-disclosure"><summary><span class="help-number">04 / MATH LAB</span><strong>Explore the associahedron and follow a guided scene</strong></summary><div class="help-disclosure-body">
 <ul>
 <li>Choose <strong>Explore</strong> to rotate the polytope, zoom, switch to the graph representation and inspect vertices.</li>
-<li>Choose <strong>Guided Scene</strong> to follow one associativity rotation with play/pause, a seekable timeline, previous/next steps and playback speed.</li>
-<li>Select a vertex in either view; the same inspector reports its parenthesization, coordinates, neighbours and incident facets.</li>
+<li>Choose <strong>Guided Scene</strong> to watch the associahedron being drawn continuously or study one local associativity rotation. Stage explanations follow the animation; drag the scene to inspect its depth.</li>
+<li>Select a vertex in Explore or in the structural index; the same inspector reports its parenthesization, coordinates, neighbours and incident facets.</li>
 <li>Open Structural Data for the full vertex index, rotation-edge table and facet list.</li>
 </ul>
 <p>The name K₅ here refers to the five-input Stasheff associahedron: 14 vertices, 21 edges and 9 facets. It is not the graph-theoretic complete graph K5.</p>
@@ -216,12 +228,12 @@ python3 run_oracle.py --no-browser</code></pre>
 <dt>A diagram is rejected.</dt><dd>Check the supported grammar below. Full TikZ, macros, diagonal arrows, arbitrary options and TeX execution are not supported.</dd>
 </dl>
 </div></details>
-<details class="help-disclosure"><summary><strong>Manim Community Edition authoring</strong></summary><div class="help-disclosure-body">
-<p>ManimCE is optional. Learners can use Oracle's browser-interactive lesson player without installing Python or Manim. Authors who choose to work with Manim can install the pinned environment, edit the Python scene and render their own output.</p>
-<p>The browser does not execute Python or run Manim. The browser lesson and optional Manim scene read the same lesson manifest and K₅ mathematical dataset. However, this review candidate does not yet export or run the Manim-authored scene in the browser: the visible lesson animation is currently rendered independently with browser-native JavaScript and SVG. ManimCE is an authoring tool for authors, not a learner dependency. A verified Manim-to-browser interactive export is still future work.</p>
-<p>The current preview does not include a rendered Manim video or claim that a third-party SVG exporter has been adopted. Exporter compatibility and accessible media review remain separate verification tasks.</p>
-<p><a href="animations/k5-associativity/README.md">Manim authoring and render instructions ↗</a></p>
-</div></details><details class="help-disclosure"><summary><strong>A clear representation is not a proof</strong></summary><div class="help-disclosure-body"><p>Oracle separates what can be read directly from a diagram's source from what would require mathematical interpretation. The importer records supported objects, arrows, paths and source locations. It does not infer that two routes are equal merely because they meet at the same point.</p><p>This prototype uses deterministic, local processing. It does not send diagram source to an AI service, execute TeX, expand macros or claim to verify commutativity.</p></div></details>
+<details class="help-disclosure"><summary><strong>Manim-Web animation renderer</strong></summary><div class="help-disclosure-body">
+<p>Oracle uses Manim-Web as its browser-side 3D animation renderer. The pinned package is installed locally and loaded from <code>node_modules</code>; lesson data remains in Oracle’s canonical JSON assets and manifests. ManimCE is not part of the prototype runtime or authoring workflow.</p>
+<p>To install the optional animation dependency from the prototype folder, run <code>npm install</code>. Oracle’s structural lesson and text controls remain available when WebGL or the Manim-Web package is unavailable.</p>
+<p><a href="animations/manim-web/README.md">Manim-Web lesson authoring notes ↗</a></p>
+</div></details><details class="help-disclosure"><summary><strong>A clear representation is not a proof</strong></summary><div class="help-disclosure-body"><p>Oracle separates what can be read directly from a diagram's source from what would require mathematical interpretation. The importer records supported objects, arrows, paths and source locations. It does not infer that two routes are equal merely because they meet at the same point.</p><p>This prototype uses deterministic, local processing. It does not send diagram source to an AI service, execute TeX, expand macros or claim to verify commutativity.</p><p>The 3D lesson renderer is loaded locally from the installed Manim-Web package. If it cannot start, Oracle keeps the semantic lesson timeline and a structural SVG projection available.</p>
+</div></details>
 <details class="help-disclosure"><summary><strong>What the importer currently accepts</strong></summary><div class="help-disclosure-body">
 <div class="reference-grid">
 <div><strong>Grid</strong><p>One rectangular <code>tikzcd</code> environment. Top-level <code>&amp;</code> separates cells; <code>\\</code> separates rows.</p></div>
