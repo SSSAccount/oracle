@@ -159,9 +159,9 @@ class CanonicalIRTests(unittest.TestCase):
 
     def test_validator_rejects_invalid_arrow_style_direction_and_label_placement(self):
         for field, value, message in (
-            ("style", "dashed", "style must be plain or hook"),
-            ("direction", "diagonal", "direction must be r, l, d or u"),
-            ("label_placement", "floating", "label_placement must be default or swapped"),
+            ("style", "dashed", "arrow e1 style must be plain or hook"),
+            ("direction", "diagonal", "arrow e1 direction must be r, l, d or u"),
+            ("label_placement", "floating", "arrow e1 label_placement must be default or swapped"),
         ):
             with self.subTest(field=field):
                 ir, source = self.build_fixture("D-02")
