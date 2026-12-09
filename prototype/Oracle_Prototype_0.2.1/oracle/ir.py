@@ -121,8 +121,24 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
     if source is not None:
         if not isinstance(source, str):
             problems.append("source must be a string")
-        elif source_length != len(source):
-            problems.append("source_length_code_points does not match provided source")
+        else:
+            if source_length != len(source):
+                problems.append("source_length_code_points does not match provided source")
+            try:
+                source_bytes = source.encode("utf-8")
+            except UnicodeEncodeError:
+                problems.append("source must be UTF-8 encodable")
+            else:
+                source_length_bytes = provenance.get("source_length_bytes")
+                if not isinstance(source_length_bytes, int) or isinstance(source_length_bytes, bool) or source_length_bytes < 0:
+                    problems.append("source_length_bytes must be a non-negative integer")
+                elif source_length_bytes != len(source_bytes):
+                    problems.append("source_length_bytes does not match provided source")
+                source_record = ir.get("source")
+                digest = source_record.get("digest") if isinstance(source_record, dict) else None
+                expected_digest = hashlib.sha256(source_bytes).hexdigest()
+                if not isinstance(digest, dict) or digest.get("algorithm") != "sha256" or digest.get("value") != expected_digest:
+                    problems.append("source digest does not match provided source")
     objects, arrows, paths, diagnostics = (ir.get(k) for k in ("objects", "arrows", "paths", "diagnostics"))
     if not all(isinstance(v, list) for v in (objects, arrows, paths, diagnostics)):
         return problems + ["objects, arrows, paths and diagnostics must be arrays"]

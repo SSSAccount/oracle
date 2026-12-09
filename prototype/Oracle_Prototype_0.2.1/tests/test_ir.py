@@ -114,6 +114,19 @@ class CanonicalIRTests(unittest.TestCase):
         issues = validate_canonical_ir(ir, source=123)
         self.assertIn("source must be a string", issues)
 
+    def test_validator_rejects_stale_source_digest(self):
+        ir, source = self.build_fixture("D-02")
+        changed_source = "x" + source[1:]
+        issues = validate_canonical_ir(ir, source=changed_source)
+        self.assertIn("source digest does not match provided source", issues)
+
+    def test_validator_checks_utf8_source_byte_length(self):
+        source = r'\\begin{tikzcd} λ & B \\end{tikzcd}'
+        ir = parse_tikzcd_to_ir(source)
+        ir["provenance_policy"]["source_length_bytes"] = len(source)
+        issues = validate_canonical_ir(ir, source=source)
+        self.assertIn("source_length_bytes does not match provided source", issues)
+
     def test_schema_is_json_schema_2020_12(self):
         schema = json.loads((ROOT / "schemas" / "oracle-ir-1.0.0-draft.1.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")

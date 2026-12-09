@@ -30,4 +30,4 @@ Offsets are Unicode code-point positions in the decoded Python source string, no
 Existing n0, n1, ... IDs are retained in row-major cell order. Arrow IDs e1, e2, ... follow row-major cell order and command order within each cell. They are deterministic for the same parser/grammar and source revision, not guaranteed to survive arbitrary source edits.
 
 ## Validation
-The JSON Schema defines serialized shape. The Python domain validator checks IDs, endpoint references, path composability, provenance bounds and the semantic-status boundary. Schema validity alone does not establish graph-level invariants.
+The JSON Schema defines serialized shape. The Python domain validator checks IDs, endpoint references, path composability, provenance bounds and the semantic-status boundary. When original source text is supplied, it also checks the Unicode code-point length, UTF-8 byte length and SHA-256 digest against that text. Schema validity alone does not establish graph-level invariants.
