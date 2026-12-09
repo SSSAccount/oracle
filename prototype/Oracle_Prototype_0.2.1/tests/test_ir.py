@@ -37,6 +37,8 @@ class CanonicalIRTests(unittest.TestCase):
         source = r"""\begin{tikzcd}
   λ \arrow["f"]{r} & B
 \end{tikzcd}"""
+  λ \arrow["f"]{r} & B
+\end{tikzcd}"""
         ir = parse_tikzcd_to_ir(source)
         self.assertEqual(ir["provenance_policy"]["offset_unit"], "unicode-code-point")
         self.assertEqual(ir["provenance_policy"]["span_convention"], "half-open")
