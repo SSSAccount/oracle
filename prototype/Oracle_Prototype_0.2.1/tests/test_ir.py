@@ -170,7 +170,7 @@ class CanonicalIRTests(unittest.TestCase):
 
     def test_validator_rejects_arrow_direction_that_disagrees_with_grid_positions(self):
         ir, source = self.build_fixture("D-02")
-        ir["arrows"][0]["target_object_id"] = "n2"
+        ir["arrows"][0]["direction"] = "d"
         issues = validate_canonical_ir(ir, source)
         self.assertIn("arrow e1 direction does not match endpoint grid positions", issues)
 
