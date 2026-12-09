@@ -54,3 +54,8 @@ Reason: timbre and mathematical structure are independent user choices.
 ## D-VOICE-04 - Local-service enforcement (post-commit audit)
 Decision: filter the browser voice list to localService === true and refuse playback when no such voice is exposed.
 Reason: some browser speech engines expose network-backed voices. The earlier selector included all returned voices and therefore could not guarantee the local-only boundary. The stricter filter trades availability for privacy and offline operation.
+
+
+## D-VOICE-05 - Treat narration styles as hypotheses
+Decision: retain both explicit group narration and literal-parenthesis speech as alternatives; do not declare either the default best style on literature alone.
+Reason: ClearSpeak research examined lexical and prosodic cues in algebra-level mathematical speech, but that evidence does not establish the best speech style for K5 or categorical diagrams. The retrieved 2016 cue-evaluation item was abstract-only in this audit. Actual K5 task-based comparison and BLV evaluation remain necessary.
