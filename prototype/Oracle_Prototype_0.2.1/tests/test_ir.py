@@ -144,5 +144,18 @@ class CanonicalIRTests(unittest.TestCase):
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
         self.assertEqual(schema["properties"]["ir_version"]["const"], "1.0.0-draft.1")
 
+
+    def test_validator_rejects_arrow_source_that_disagrees_with_provenance_span(self):
+        ir, source = self.build_fixture("D-02")
+        ir["arrows"][0]["raw_source"] = r'\\arrow["forged"]{r}'
+        issues = validate_canonical_ir(ir, source)
+        self.assertIn("arrow e1 raw_source does not match source span", issues)
+
+    def test_validator_rejects_unrecognised_parser_grammar_metadata(self):
+        ir, source = self.build_fixture("D-02")
+        ir["source"]["grammar"]["id"] = "unrecognised.grammar"
+        issues = validate_canonical_ir(ir, source)
+        self.assertIn("source grammar id must be oracle.tikzcd.bounded", issues)
+
 if __name__ == "__main__":
     unittest.main()
