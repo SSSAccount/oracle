@@ -1,6 +1,6 @@
 # ORACLE — Local Mathematical Structure Prototype
 
-**Version:** 0.2.1
+**Version:** 0.3.0 (Phase 2)
 
 **Date:** 7 December 2026
 
@@ -145,7 +145,7 @@ The default lesson starts at `v14` and introduces the remaining vertices through
 
 The prototype accepts only a single rectangular `tikzcd` environment and the arrow forms listed below. It rejects constructs outside its grammar rather than silently discarding them.
 
-### Supported parser subset in 0.2.1
+### Supported parser subset (grammar version 0.2.1)
 
 - One `\begin{tikzcd} ... \end{tikzcd}` environment.
 - Rectangular rows/cells separated by top-level `\\` and `&`.
@@ -227,4 +227,4 @@ Do not expose the development server to a public network. This is an undergradua
 - The K₅ Loday coordinate construction is based on Jean-Louis Loday's associahedron realization; references are listed in `THIRD_PARTY_NOTICES.md`.
 - The repository's project licence was recorded as undecided at the inspected baseline. This standalone prototype therefore does not invent a licence for the whole Oracle project.
 
-This Math Lab redesign is a separate local review candidate based on the 0.2.1 prototype; it has not been committed, merged into the existing GitHub `main` branch or deployed. Its limited parser and K₅ fixture are not evidence that Oracle supports arbitrary diagrams, can prove commutativity or has been evaluated with blind/low-vision participants. Keyboard-operable controls and transcript provisions are implementation features, not a substitute for screen-reader and user testing.
+This Phase 2 Math Lab redesign extends the Phase 1 0.2.1 prototype. It is committed on `phase2/canonical-ir-and-math-voice`, but has not been merged into GitHub `main` or deployed. Its limited parser and K₅ fixture are not evidence that Oracle supports arbitrary diagrams, can prove commutativity or has been evaluated with blind/low-vision participants. Keyboard-operable controls and transcript provisions are implementation features, not a substitute for screen-reader and user testing.

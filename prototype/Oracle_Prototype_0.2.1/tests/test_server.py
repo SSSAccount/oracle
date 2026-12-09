@@ -34,7 +34,7 @@ class OracleServerTests(unittest.TestCase):
     def test_health_endpoint(self) -> None:
         result = self.get_json("/api/health")
         self.assertEqual(result["status"], "ok")
-        self.assertEqual(result["version"], "0.2.1")
+        self.assertEqual(result["version"], "0.3.0")
 
     def test_k5_endpoint_returns_passed_validation(self) -> None:
         result = self.get_json("/api/k5")

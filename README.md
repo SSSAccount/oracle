@@ -2,7 +2,7 @@
 
 Oracle is an accessibility-focused research and software project exploring how structured mathematical diagrams can be inspected through coordinated visual, keyboard and nonvisual representations.
 
-The current runnable demonstrator is **Oracle Prototype 0.2.1**. It is a local prototype, not a deployed production service.
+The current runnable demonstrator is **Oracle Prototype 0.3.0 (Phase 2)**. It is a local prototype, not a deployed production service.
 
 ## What is included
 

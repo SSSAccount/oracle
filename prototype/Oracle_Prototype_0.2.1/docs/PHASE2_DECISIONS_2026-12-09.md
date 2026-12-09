@@ -10,7 +10,7 @@ Reason: fixture tests and Diagram Input depend on legacy keys. The adapter separ
 Rejected: replacing the legacy response in place, migrating the UI prematurely, or adding a generic interchange layer.
 
 ## D-IR-02 - Independent version dimensions
-Decision: IR 1.0.0-draft.1, grammar 0.2.1, parser version copied from output (0.1.0).
+Decision: app/package 0.3.0; IR 1.0.0-draft.1, grammar 0.2.1, parser 0.1.0.
 Reason: schema, grammar and implementation are separate compatibility surfaces.
 
 ## D-IR-03 - Honest identity scope
