@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib
 from typing import Any
-from .tikzcd import MAX_PATHS, MAX_PATH_STEPS
+from .tikzcd import DIRECTIONS, MAX_PATHS, MAX_PATH_STEPS
 
 IR_VERSION = "1.0.0-draft.1"
 GRAMMAR_ID = "oracle.tikzcd.bounded"
@@ -218,14 +218,31 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
             if location["line"] != expected_line or location["column"] != expected_column:
                 problems.append(label + " provenance location does not match source offset")
 
+    object_by_id: dict[str, dict[str, Any]] = {}
+    occupied_positions: set[tuple[int, int]] = set()
     for obj in objects:
         if not isinstance(obj, dict) or obj.get("kind") != "object":
             problems.append("each object record must have kind=object")
             continue
+        obj_id = obj.get("id")
+        label = obj.get("label")
+        if label is not None and not isinstance(label, str):
+            problems.append("object " + str(obj_id) + " label must be a string or null")
         position = obj.get("grid_position")
-        if not isinstance(position, dict) or not all(isinstance(position.get(k), int) and not isinstance(position.get(k), bool) and position[k] >= 0 for k in ("row", "column")):
-            problems.append("object " + str(obj.get("id")) + " has invalid grid_position")
-        check_provenance(obj, "object " + str(obj.get("id")))
+        valid_position = isinstance(position, dict) and all(
+            isinstance(position.get(k), int) and not isinstance(position.get(k), bool) and position[k] >= 0
+            for k in ("row", "column")
+        )
+        if not valid_position:
+            problems.append("object " + str(obj_id) + " has invalid grid_position")
+        else:
+            key = (position["row"], position["column"])
+            if key in occupied_positions:
+                problems.append("object grid positions must be unique")
+            occupied_positions.add(key)
+        if isinstance(obj_id, str) and obj_id:
+            object_by_id[obj_id] = obj
+        check_provenance(obj, "object " + str(obj_id))
 
     arrow_by_id = {}
     for arrow in arrows:
@@ -239,6 +256,35 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
         target_id = arrow.get("target_object_id")
         if not isinstance(source_id, str) or source_id not in object_set or not isinstance(target_id, str) or target_id not in object_set:
             problems.append("arrow " + str(arrow_id) + " references an unknown endpoint")
+        style = arrow.get("style")
+        if not isinstance(style, str) or style not in ("plain", "hook"):
+            problems.append("arrow " + str(arrow_id) + " style must be plain or hook")
+        direction = arrow.get("direction")
+        if not isinstance(direction, str) or direction not in DIRECTIONS:
+            problems.append("arrow " + str(arrow_id) + " direction must be r, l, d or u")
+        label = arrow.get("label")
+        if label is not None and not isinstance(label, str):
+            problems.append("arrow " + str(arrow_id) + " label must be a string or null")
+        placement = arrow.get("label_placement")
+        if not isinstance(placement, str) or placement not in ("default", "swapped"):
+            problems.append("arrow " + str(arrow_id) + " label_placement must be default or swapped")
+        if (
+            isinstance(source_id, str) and source_id in object_by_id
+            and isinstance(target_id, str) and target_id in object_by_id
+            and isinstance(direction, str) and direction in DIRECTIONS
+        ):
+            source_position = object_by_id[source_id].get("grid_position")
+            target_position = object_by_id[target_id].get("grid_position")
+            if (
+                isinstance(source_position, dict) and isinstance(target_position, dict)
+                and all(isinstance(p.get(k), int) and not isinstance(p.get(k), bool) for p in (source_position, target_position) for k in ("row", "column"))
+            ):
+                actual_delta = (
+                    target_position["row"] - source_position["row"],
+                    target_position["column"] - source_position["column"],
+                )
+                if actual_delta != DIRECTIONS[direction]:
+                    problems.append("arrow " + str(arrow_id) + " direction does not match endpoint grid positions")
         check_provenance(arrow, "arrow " + str(arrow.get("id")))
         raw_source = arrow.get("raw_source")
         if not isinstance(raw_source, str):
