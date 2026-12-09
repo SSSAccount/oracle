@@ -34,7 +34,9 @@ class CanonicalIRTests(unittest.TestCase):
         self.assertEqual(validate_canonical_ir(ir, source), [])
 
     def test_unicode_source_offsets_are_codepoints_and_half_open(self):
-        source = r'\begin{tikzcd} λ \arrow["f"]{r} & B \end{tikzcd}'
+        source = r"""\begin{tikzcd}
+  λ \arrow["f"]{r} & B
+\end{tikzcd}"""
         ir = parse_tikzcd_to_ir(source)
         self.assertEqual(ir["provenance_policy"]["offset_unit"], "unicode-code-point")
         self.assertEqual(ir["provenance_policy"]["span_convention"], "half-open")
