@@ -139,6 +139,7 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
                 expected_digest = hashlib.sha256(source_bytes).hexdigest()
                 if not isinstance(digest, dict) or digest.get("algorithm") != "sha256" or digest.get("value") != expected_digest:
                     problems.append("source digest does not match provided source")
+    source_text = source if isinstance(source, str) else None
     objects, arrows, paths, diagnostics = (ir.get(k) for k in ("objects", "arrows", "paths", "diagnostics"))
     if not all(isinstance(v, list) for v in (objects, arrows, paths, diagnostics)):
         return problems + ["objects, arrows, paths and diagnostics must be arrays"]
@@ -178,8 +179,18 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
         elif source_length is not None and end > source_length:
             problems.append(label + " span exceeds source length")
         location = prov.get("location")
-        if not isinstance(location, dict) or not all(isinstance(location.get(k), int) and not isinstance(location.get(k), bool) and location[k] >= 1 for k in ("line", "column")):
+        valid_location = isinstance(location, dict) and all(
+            isinstance(location.get(key), int) and not isinstance(location.get(key), bool) and location[key] >= 1
+            for key in ("line", "column")
+        )
+        if not valid_location:
             problems.append(label + " location must have one-based line and column")
+        elif source_text is not None and valid and start <= len(source_text):
+            expected_line = source_text.count("\\n", 0, start) + 1
+            previous_newline = source_text.rfind("\\n", 0, start)
+            expected_column = start - previous_newline
+            if location["line"] != expected_line or location["column"] != expected_column:
+                problems.append(label + " provenance location does not match source offset")
 
     for obj in objects:
         if not isinstance(obj, dict) or obj.get("kind") != "object":
