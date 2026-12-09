@@ -121,7 +121,7 @@ class CanonicalIRTests(unittest.TestCase):
         self.assertIn("source digest does not match provided source", issues)
 
     def test_validator_checks_utf8_source_byte_length(self):
-        source = r'\\begin{tikzcd} λ & B \\end{tikzcd}'
+        source = r'\begin{tikzcd} λ & B \end{tikzcd}'
         ir = parse_tikzcd_to_ir(source)
         ir["provenance_policy"]["source_length_bytes"] = len(source)
         issues = validate_canonical_ir(ir, source=source)
