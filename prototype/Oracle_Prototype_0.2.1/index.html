@@ -106,7 +106,10 @@
 <div class="facet-list" id="incident-facets"></div>
 </div>
 <div class="inspector-actions">
-<button class="outline-button" id="speak-selection" type="button">READ SELECTION ALOUD <span>↗</span></button>
+<div class="speech-playback-controls">
+<button aria-label="Play selected vertex speech" class="outline-button" id="speak-selection" type="button">PLAY SELECTION <span aria-hidden="true">▶</span></button>
+<button aria-label="Pause speech" class="outline-button" disabled id="speech-pause" type="button">PAUSE <span aria-hidden="true">Ⅱ</span></button>
+</div>
 <details class="speech-settings">
   <summary>VOICE AND SPEECH SETTINGS</summary>
   <div class="speech-settings-grid">
@@ -129,7 +132,6 @@
     <label for="speech-rate">Speech rate <output id="speech-rate-value" for="speech-rate">1.00×</output>
       <input id="speech-rate" type="range" min="0.75" max="1.25" step="0.05" value="1"/>
     </label>
-    <button class="outline-button speech-stop" id="speech-stop" type="button">STOP SPEECH</button>
   </div>
 </details>
 <p class="speech-status" id="speech-status" aria-live="polite">Voice playback uses a voice installed on this device.</p>

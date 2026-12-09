@@ -1016,4 +1016,8 @@ code { color: #e3bdcc; }
 .speech-settings-grid output { float: right; color: var(--white); font-variant-numeric: tabular-nums; }
 .speech-settings-grid input[type="range"] { width: 100%; accent-color: var(--pink); }
 .speech-settings-grid button:disabled, .speech-settings-grid select:disabled { opacity: .45; cursor: not-allowed; }
+.speech-playback-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.speech-playback-controls .outline-button { min-width: 0; padding: 0 10px; font-size: 8px; letter-spacing: .08em; }
+.speech-playback-controls .outline-button:disabled { opacity: .4; cursor: not-allowed; }
+
 .speech-status { margin: 9px 0 0; color: var(--pink-58); font-size: 11px; line-height: 1.5; }

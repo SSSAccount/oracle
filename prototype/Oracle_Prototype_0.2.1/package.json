@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test:lessons": "node --test animations/manim-web/*.test.js",
-    "test:voice": "node --test tests/math-speech.test.js",
+    "test:voice": "node --test tests/math-speech.test.js tests/speech-playback.test.js",
     "test": "npm run test:lessons && npm run test:voice"
   },
   "type": "module"

@@ -1,6 +1,7 @@
 import { validateK5Lesson } from "./animations/manim-web/lesson-contract.js";
 import { hasTimelineFinished, resolveSceneStartTime } from "./animations/manim-web/playback-contract.js";
 import { describeK5Vertex } from "./math-speech.js";
+import { createSpeechPlaybackController } from "./speech-playback.js";
 
 "use strict";
 
@@ -266,7 +267,34 @@ function bindK5Controls() {
   const speechRateValue = $("#speech-rate-value");
   const speechStatus = $("#speech-status");
   let availableSpeechVoices = [];
-  let activeSpeechUtterance = null;
+  const playSpeechButton = $("#speak-selection");
+  const pauseSpeechButton = $("#speech-pause");
+
+  const speechPlayback = createSpeechPlaybackController(
+    speechSynth,
+    spokenText => new window.SpeechSynthesisUtterance(spokenText),
+    ({ state: playbackState, key, error }) => {
+      if (playbackState === "paused") {
+        speechStatus.textContent = "Paused reading vertex " + key + ".";
+      } else if (playbackState === "speaking") {
+        speechStatus.textContent = "Reading vertex " + key + " with explicit grouping cues.";
+      } else if (playbackState === "idle" && key) {
+        speechStatus.textContent = "Finished reading vertex " + key + ".";
+      } else if (playbackState === "error") {
+        const message = error instanceof Error ? error.message : String(error || "unknown error");
+        speechStatus.textContent = "Speech playback error: " + message + ".";
+      }
+      updateSpeechControls();
+    }
+  );
+
+  function updateSpeechControls() {
+    const hasLocalVoice = Boolean(speechSynth && availableSpeechVoices.length);
+    const playback = speechPlayback.getState();
+    playSpeechButton.disabled = !hasLocalVoice ||
+      (playback.state === "speaking" && playback.key === state.selectedVertex);
+    pauseSpeechButton.disabled = !hasLocalVoice || playback.state !== "speaking";
+  }
 
   const readSpeechPreference = (name, fallback) => {
     try { return window.localStorage.getItem("oracle.speech." + name) ?? fallback; }
@@ -300,24 +328,19 @@ function bindK5Controls() {
       speechVoiceSelect.append(option);
     }
     speechVoiceSelect.value = availableSpeechVoices.some(voice => voice.voiceURI === previousVoice) ? previousVoice : "";
+    speechVoiceSelect.disabled = availableSpeechVoices.length === 0;
+    updateSpeechControls();
     if (availableSpeechVoices.length) {
       saveSpeechPreference("voice", speechVoiceSelect.value);
-      $("#speak-selection").disabled = false;
-      $("#speech-stop").disabled = false;
-      speechVoiceSelect.disabled = false;
       speechStatus.textContent = "Only voices marked as local by this browser are available.";
     } else {
-      $("#speak-selection").disabled = true;
-      $("#speech-stop").disabled = true;
-      speechVoiceSelect.disabled = true;
       speechStatus.textContent = "No local device voice is available. Install a local operating-system voice to use spoken output; network voices are intentionally excluded.";
     }
   }
 
   if (!speechSynth || typeof window.SpeechSynthesisUtterance !== "function") {
-    $("#speak-selection").disabled = true;
-    $("#speech-stop").disabled = true;
     speechVoiceSelect.disabled = true;
+    updateSpeechControls();
     speechStatus.textContent = "Speech synthesis is not available in this browser.";
   } else {
     refreshSpeechVoices();
@@ -334,12 +357,7 @@ function bindK5Controls() {
     speechRateValue.textContent = speechRateValue.value;
     saveSpeechPreference("rate", speechRate.value);
   });
-  $("#speech-stop").addEventListener("click", () => {
-    if (speechSynth) speechSynth.cancel();
-    activeSpeechUtterance = null;
-    speechStatus.textContent = "Speech stopped.";
-  });
-  $("#speak-selection").addEventListener("click", () => {
+  playSpeechButton.addEventListener("click", () => {
     const vertex = state.data?.vertices.find(item => item.id === state.selectedVertex);
     if (!vertex || !speechSynth) return;
     let spokenText;
@@ -359,28 +377,16 @@ function bindK5Controls() {
       speechStatus.textContent = "No verified local voice is available. Speech was not sent to a network voice.";
       return;
     }
-    speechSynth.cancel();
-    activeSpeechUtterance = null;
-    const utterance = new window.SpeechSynthesisUtterance(spokenText);
-    utterance.voice = chosenVoice;
-    utterance.lang = chosenVoice.lang;
-    utterance.rate = Number(speechRate.value) || 1;
-    activeSpeechUtterance = utterance;
-    utterance.onend = () => {
-      if (activeSpeechUtterance === utterance) {
-        activeSpeechUtterance = null;
-        speechStatus.textContent = "Finished reading vertex " + vertex.id + ".";
-      }
-    };
-    utterance.onerror = event => {
-      if (activeSpeechUtterance === utterance) {
-        activeSpeechUtterance = null;
-        speechStatus.textContent = "Speech playback error: " + event.error + ".";
-      }
-    };
-    speechStatus.textContent = "Reading vertex " + vertex.id + " with explicit grouping cues.";
-    speechSynth.speak(utterance);
+    const result = speechPlayback.play({
+      key: vertex.id,
+      text: spokenText,
+      voice: chosenVoice,
+      rate: Number(speechRate.value) || 1,
+    });
+    if (result === "resumed") speechStatus.textContent = "Resumed reading vertex " + vertex.id + ".";
   });
+  pauseSpeechButton.addEventListener("click", () => speechPlayback.pause());
+
   const stage = $("#k5-stage");
   stage.addEventListener("keydown", event => {
     if (event.target !== stage || state.view !== "solid") return;
