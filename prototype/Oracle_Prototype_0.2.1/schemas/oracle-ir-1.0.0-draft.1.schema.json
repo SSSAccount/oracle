@@ -45,7 +45,7 @@
     "arrow":{"type":"object","additionalProperties":false,"required":["id","kind","source_object_id","target_object_id","style","direction","label","label_placement","raw_source","provenance"],"properties":{
       "id":{"type":"string","minLength":1},"kind":{"const":"arrow"},"source_object_id":{"type":"string","minLength":1},"target_object_id":{"type":"string","minLength":1},
       "style":{"enum":["plain","hook"]},"direction":{"enum":["r","l","d","u"]},"label":{"type":["string","null"]},
-      "label_placement":{"enum":["default","swapped"]},"raw_source":{"type":["string","null"]},"provenance":{"$ref":"#/$defs/provenance"}
+      "label_placement":{"enum":["default","swapped"]},"raw_source":{"type":"string","minLength":1},"provenance":{"$ref":"#/$defs/provenance"}
     }},
     "path":{"type":"object","additionalProperties":false,"required":["id","kind","object_ids","arrow_ids"],"properties":{
       "id":{"type":"string","minLength":1},"kind":{"enum":["node-reading","arrow-following"]},
