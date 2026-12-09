@@ -191,7 +191,7 @@ K₅ is a geometry/graph-navigation example. It is not itself a `tikz-cd` diagra
 
 ## 8. Tests
 
-The current review candidate has 102 automated Python tests and 47 Node tests. The Python suite covers the mathematical, parser, server, workspace and lesson contracts. The Node suite covers the Manim-Web lesson renderer, deterministic mathematical speech and speech playback controller. GitHub Actions runs the Python suite on Python 3.10 and 3.14 and the Node suite on Node.js 22 and 24. The Node suite additionally checks the 51.5-second construction timeline, caption content, camera views derived from the canonical square and pentagonal facet normals, facet-boundary edge IDs, full-hull framing, developer-export duration validation, preview-state restoration, the separate 1× GPU preview cap, speech parsing, and playback state transitions.
+The current review candidate has 105 automated Python tests and 47 Node tests. The Python suite covers the mathematical, parser, server, workspace and lesson contracts. The Node suite covers the Manim-Web lesson renderer, deterministic mathematical speech and speech playback controller. GitHub Actions runs the Python suite on Python 3.10 and 3.14 and the Node suite on Node.js 22 and 24. The Node suite additionally checks the 51.5-second construction timeline, caption content, camera views derived from the canonical square and pentagonal facet normals, facet-boundary edge IDs, full-hull framing, developer-export duration validation, preview-state restoration, the separate 1× GPU preview cap, speech parsing, and playback state transitions.
 From the extracted folder:
 
 ```bash
