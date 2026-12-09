@@ -175,7 +175,7 @@ class OracleServerTests(unittest.TestCase):
 
     def test_both_diagram_routes_return_422_for_unpaired_surrogates(self) -> None:
         invalid = chr(0xD800)
-        source = r"\\begin{tikzcd} " + invalid + r" & B \\end{tikzcd}"
+        source = r"\begin{tikzcd} " + invalid + r" & B \end{tikzcd}"
         expected_span = [source.index(invalid), source.index(invalid) + 1]
         for route in ("/api/diagram", "/api/diagram/ir"):
             with self.subTest(route=route):
