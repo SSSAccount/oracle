@@ -158,18 +158,18 @@ class TikzCdFixtureTests(unittest.TestCase):
 
     def test_unpaired_unicode_surrogate_is_rejected_with_codepoint_span(self) -> None:
         invalid = chr(0xD800)
-        source = r"\\begin{tikzcd} " + invalid + r" & B \\end{tikzcd}"
+        source = r"\begin{tikzcd} " + invalid + r" & B \end{tikzcd}"
         with self.assertRaisesRegex(ParseError, "invalid Unicode surrogate") as caught:
             parse_tikzcd(source)
         start = source.index(invalid)
         self.assertEqual((caught.exception.start, caught.exception.end), (start, start + 1))
 
     def test_astral_unicode_preserves_codepoint_offsets(self) -> None:
-        source = r"\\begin{tikzcd} 𝑋 \\arrow[\"f\"]{r} & B \\end{tikzcd}"
+        source = r"\begin{tikzcd} 𝑋 \arrow[\"f\"]{r} & B \end{tikzcd}"
         parsed = parse_tikzcd(source)
         edge = parsed["edges"][0]
         start, end = edge["source_span"]
-        self.assertEqual(start, source.index(r"\\arrow"))
+        self.assertEqual(start, source.index(r"\arrow"))
         self.assertEqual(source[start:end], edge["source"])
         self.assertEqual(parsed["nodes"][0]["label"], "𝑋")
 
