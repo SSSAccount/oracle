@@ -118,8 +118,11 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
     if not isinstance(source_length, int) or isinstance(source_length, bool) or source_length < 0:
         problems.append("source_length_code_points must be a non-negative integer")
         source_length = None
-    if source is not None and source_length != len(source):
-        problems.append("source_length_code_points does not match provided source")
+    if source is not None:
+        if not isinstance(source, str):
+            problems.append("source must be a string")
+        elif source_length != len(source):
+            problems.append("source_length_code_points does not match provided source")
     objects, arrows, paths, diagnostics = (ir.get(k) for k in ("objects", "arrows", "paths", "diagnostics"))
     if not all(isinstance(v, list) for v in (objects, arrows, paths, diagnostics)):
         return problems + ["objects, arrows, paths and diagnostics must be arrays"]

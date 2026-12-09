@@ -109,6 +109,11 @@ class CanonicalIRTests(unittest.TestCase):
         issues = validate_canonical_ir(ir, source)
         self.assertTrue(any("non-empty string code, severity, stage and message" in issue for issue in issues))
 
+    def test_validator_rejects_non_string_source_without_crashing(self):
+        ir, _ = self.build_fixture("D-02")
+        issues = validate_canonical_ir(ir, source=123)
+        self.assertIn("source must be a string", issues)
+
     def test_schema_is_json_schema_2020_12(self):
         schema = json.loads((ROOT / "schemas" / "oracle-ir-1.0.0-draft.1.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
