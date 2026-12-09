@@ -291,8 +291,7 @@ function bindK5Controls() {
   function updateSpeechControls() {
     const hasLocalVoice = Boolean(speechSynth && availableSpeechVoices.length);
     const playback = speechPlayback.getState();
-    playSpeechButton.disabled = !hasLocalVoice ||
-      (playback.state === "speaking" && playback.key === state.selectedVertex);
+    playSpeechButton.disabled = !hasLocalVoice;
     pauseSpeechButton.disabled = !hasLocalVoice || playback.state !== "speaking";
   }
 
@@ -384,6 +383,7 @@ function bindK5Controls() {
       rate: Number(speechRate.value) || 1,
     });
     if (result === "resumed") speechStatus.textContent = "Resumed reading vertex " + vertex.id + ".";
+    else if (result === "already-speaking") speechStatus.textContent = "Already reading vertex " + vertex.id + ".";
   });
   pauseSpeechButton.addEventListener("click", () => speechPlayback.pause());
 
