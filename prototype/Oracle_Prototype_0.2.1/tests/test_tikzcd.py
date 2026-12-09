@@ -165,7 +165,7 @@ class TikzCdFixtureTests(unittest.TestCase):
         self.assertEqual((caught.exception.start, caught.exception.end), (start, start + 1))
 
     def test_astral_unicode_preserves_codepoint_offsets(self) -> None:
-        source = r"\begin{tikzcd} 𝑋 \arrow[\"f\"]{r} & B \end{tikzcd}"
+        source = r'\begin{tikzcd} 𝑋 \arrow["f"]{r} & B \end{tikzcd}'
         parsed = parse_tikzcd(source)
         edge = parsed["edges"][0]
         start, end = edge["source_span"]
