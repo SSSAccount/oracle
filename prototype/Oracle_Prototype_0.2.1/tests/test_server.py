@@ -173,5 +173,24 @@ class OracleServerTests(unittest.TestCase):
             self.assertIn("default-src 'self'", response.headers.get("Content-Security-Policy", ""))
 
 
+    def test_both_diagram_routes_return_422_for_unpaired_surrogates(self) -> None:
+        invalid = chr(0xD800)
+        source = r"\\begin{tikzcd} " + invalid + r" & B \\end{tikzcd}"
+        expected_span = [source.index(invalid), source.index(invalid) + 1]
+        for route in ("/api/diagram", "/api/diagram/ir"):
+            with self.subTest(route=route):
+                request = Request(
+                    self.base + route,
+                    data=json.dumps({"source": source}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with self.assertRaises(HTTPError) as caught:
+                    urlopen(request, timeout=3)
+                self.assertEqual(caught.exception.code, 422)
+                payload = json.loads(caught.exception.read().decode("utf-8"))
+                self.assertEqual(payload["error"], "Source contains an invalid Unicode surrogate")
+                self.assertEqual(payload["source_span"], expected_span)
+
 if __name__ == "__main__":
     unittest.main()
