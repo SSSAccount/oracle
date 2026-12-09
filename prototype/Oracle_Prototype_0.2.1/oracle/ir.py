@@ -186,8 +186,8 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
         if not valid_location:
             problems.append(label + " location must have one-based line and column")
         elif source_text is not None and valid and start <= len(source_text):
-            expected_line = source_text.count("\\n", 0, start) + 1
-            previous_newline = source_text.rfind("\\n", 0, start)
+            expected_line = source_text.count("\n", 0, start) + 1
+            previous_newline = source_text.rfind("\n", 0, start)
             expected_column = start - previous_newline
             if location["line"] != expected_line or location["column"] != expected_column:
                 problems.append(label + " provenance location does not match source offset")
