@@ -189,7 +189,8 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
         if not isinstance(path, dict):
             problems.append("each path record must be an object")
             continue
-        if path.get("kind") not in {"node-reading", "arrow-following"}:
+        path_kind = path.get("kind")
+        if not isinstance(path_kind, str) or path_kind not in {"node-reading", "arrow-following"}:
             problems.append("path " + str(path.get("id")) + " has invalid kind")
         object_path, arrow_path = path.get("object_ids"), path.get("arrow_ids")
         if not isinstance(object_path, list) or not isinstance(arrow_path, list):

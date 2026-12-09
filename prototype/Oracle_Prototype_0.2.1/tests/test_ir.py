@@ -97,6 +97,12 @@ class CanonicalIRTests(unittest.TestCase):
         issues = validate_canonical_ir(ir, source)
         self.assertTrue(any("unknown arrow" in issue for issue in issues))
 
+    def test_validator_rejects_unhashable_path_kind_without_crashing(self):
+        ir, source = self.build_fixture("D-02")
+        ir["paths"][1]["kind"] = ["arrow-following"]
+        issues = validate_canonical_ir(ir, source)
+        self.assertTrue(any("has invalid kind" in issue for issue in issues))
+
     def test_validator_rejects_non_string_diagnostic_severity_without_crashing(self):
         ir, source = self.build_fixture("D-02")
         ir["diagnostics"] = [{"code": "EXAMPLE", "severity": ["warning"], "stage": "path-enumeration", "message": "bad", "provenance": None}]
