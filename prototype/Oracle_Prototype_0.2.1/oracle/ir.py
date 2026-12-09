@@ -123,13 +123,25 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
     objects, arrows, paths, diagnostics = (ir.get(k) for k in ("objects", "arrows", "paths", "diagnostics"))
     if not all(isinstance(v, list) for v in (objects, arrows, paths, diagnostics)):
         return problems + ["objects, arrows, paths and diagnostics must be arrays"]
-    object_ids = [item.get("id") for item in objects if isinstance(item, dict)]
-    arrow_ids = [item.get("id") for item in arrows if isinstance(item, dict)]
-    path_ids = [item.get("id") for item in paths if isinstance(item, dict)]
-    for label, ids, length in (("object", object_ids, len(objects)), ("arrow", arrow_ids, len(arrows)), ("path", path_ids, len(paths))):
-        if len(ids) != length or any(not isinstance(value, str) or not value for value in ids) or len(set(ids)) != len(ids):
+    def collect_ids(records: list[Any], label: str) -> set[str]:
+        ids: list[str] = []
+        valid_records = True
+        for record in records:
+            if not isinstance(record, dict):
+                valid_records = False
+                continue
+            value = record.get("id")
+            if not isinstance(value, str) or not value:
+                valid_records = False
+                continue
+            ids.append(value)
+        if not valid_records or len(ids) != len(records) or len(set(ids)) != len(ids):
             problems.append(label + " records must have unique non-empty string IDs")
-    object_set, arrow_set = set(object_ids), set(arrow_ids)
+        return set(ids)
+
+    object_set = collect_ids(objects, "object")
+    arrow_set = collect_ids(arrows, "arrow")
+    collect_ids(paths, "path")
 
     def check_provenance(record: dict[str, Any], label: str) -> None:
         prov = record.get("provenance")
@@ -164,9 +176,13 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
         if not isinstance(arrow, dict) or arrow.get("kind") != "arrow":
             problems.append("each arrow record must have kind=arrow")
             continue
-        arrow_by_id[arrow.get("id")] = arrow
-        if arrow.get("source_object_id") not in object_set or arrow.get("target_object_id") not in object_set:
-            problems.append("arrow " + str(arrow.get("id")) + " references an unknown endpoint")
+        arrow_id = arrow.get("id")
+        if isinstance(arrow_id, str) and arrow_id:
+            arrow_by_id[arrow_id] = arrow
+        source_id = arrow.get("source_object_id")
+        target_id = arrow.get("target_object_id")
+        if not isinstance(source_id, str) or source_id not in object_set or not isinstance(target_id, str) or target_id not in object_set:
+            problems.append("arrow " + str(arrow_id) + " references an unknown endpoint")
         check_provenance(arrow, "arrow " + str(arrow.get("id")))
 
     for path in paths:
@@ -179,15 +195,15 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
         if not isinstance(object_path, list) or not isinstance(arrow_path, list):
             problems.append("path " + str(path.get("id")) + " object_ids and arrow_ids must be arrays")
             continue
-        if any(item not in object_set for item in object_path):
+        if any(not isinstance(item, str) or item not in object_set for item in object_path):
             problems.append("path " + str(path.get("id")) + " references an unknown object")
-        if any(item not in arrow_set for item in arrow_path):
+        if any(not isinstance(item, str) or item not in arrow_set for item in arrow_path):
             problems.append("path " + str(path.get("id")) + " references an unknown arrow")
         if path.get("kind") == "node-reading" and arrow_path:
             problems.append("node-reading path must not contain arrows")
         if path.get("kind") == "arrow-following" and (not arrow_path or len(object_path) != len(arrow_path) + 1):
             problems.append("arrow-following path must contain one more object than arrow")
-        if arrow_path and len(object_path) == len(arrow_path) + 1:
+        if arrow_path and len(object_path) == len(arrow_path) + 1 and all(isinstance(value, str) for value in arrow_path):
             for index, arrow_id in enumerate(arrow_path):
                 arrow = arrow_by_id.get(arrow_id)
                 if arrow and (arrow.get("source_object_id") != object_path[index] or arrow.get("target_object_id") != object_path[index + 1]):
@@ -195,9 +211,9 @@ def validate_canonical_ir(ir: dict[str, Any], source: str | None = None) -> list
                     break
 
     for item in diagnostics:
-        if not isinstance(item, dict) or not all(item.get(k) for k in ("code", "severity", "stage", "message")):
-            problems.append("diagnostics must contain code, severity, stage and message")
-        elif item.get("severity") not in {"info", "warning", "error"} or item.get("stage") != "path-enumeration":
+        if not isinstance(item, dict) or not all(isinstance(item.get(k), str) and item.get(k) for k in ("code", "severity", "stage", "message")):
+            problems.append("diagnostics must contain non-empty string code, severity, stage and message")
+        elif item["severity"] not in {"info", "warning", "error"} or item["stage"] != "path-enumeration":
             problems.append("diagnostic " + str(item.get("code")) + " has invalid severity or stage")
     semantics = ir.get("semantics")
     if not isinstance(semantics, dict) or semantics.get("status") != "not-evaluated":

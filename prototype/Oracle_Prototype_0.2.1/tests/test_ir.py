@@ -77,6 +77,30 @@ class CanonicalIRTests(unittest.TestCase):
         ir["semantics"]["commutativity"] = "verified"
         self.assertTrue(any("commutativity status" in issue for issue in validate_canonical_ir(ir, source)))
 
+    def test_validator_rejects_unhashable_record_ids_without_crashing(self):
+        ir, source = self.build_fixture("D-02")
+        ir["objects"][0]["id"] = {"unexpected": "object"}
+        issues = validate_canonical_ir(ir, source)
+        self.assertTrue(any("object records must have unique non-empty string IDs" in issue for issue in issues))
+
+    def test_validator_rejects_unhashable_arrow_endpoints_without_crashing(self):
+        ir, source = self.build_fixture("D-02")
+        ir["arrows"][0]["source_object_id"] = ["n0"]
+        issues = validate_canonical_ir(ir, source)
+        self.assertTrue(any("unknown endpoint" in issue for issue in issues))
+
+    def test_validator_rejects_unhashable_path_references_without_crashing(self):
+        ir, source = self.build_fixture("D-02")
+        ir["paths"][1]["arrow_ids"] = [["e1"]]
+        issues = validate_canonical_ir(ir, source)
+        self.assertTrue(any("unknown arrow" in issue for issue in issues))
+
+    def test_validator_rejects_non_string_diagnostic_severity_without_crashing(self):
+        ir, source = self.build_fixture("D-02")
+        ir["diagnostics"] = [{"code": "EXAMPLE", "severity": ["warning"], "stage": "path-enumeration", "message": "bad", "provenance": None}]
+        issues = validate_canonical_ir(ir, source)
+        self.assertTrue(any("non-empty string code, severity, stage and message" in issue for issue in issues))
+
     def test_schema_is_json_schema_2020_12(self):
         schema = json.loads((ROOT / "schemas" / "oracle-ir-1.0.0-draft.1.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
