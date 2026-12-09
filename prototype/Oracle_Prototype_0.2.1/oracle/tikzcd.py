@@ -309,7 +309,13 @@ def _paths(nodes: list[dict[str, Any]], edges: list[dict[str, Any]]) -> tuple[li
 
 
 def parse_tikzcd(source: str) -> dict[str, Any]:
-    if len(source.encode("utf-8")) > MAX_SOURCE_BYTES:
+    try:
+        source_size = len(source.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise ParseError(
+            "Source contains an invalid Unicode surrogate", exc.start, exc.end
+        ) from None
+    if source_size > MAX_SOURCE_BYTES:
         raise ParseError(f"Source exceeds the {MAX_SOURCE_BYTES}-byte limit")
     masked = _mask_comments(source)
     body_start, body_end = _environment(source, masked)
