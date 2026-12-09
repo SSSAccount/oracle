@@ -1,5 +1,6 @@
 import { validateK5Lesson } from "./animations/manim-web/lesson-contract.js";
 import { hasTimelineFinished, resolveSceneStartTime } from "./animations/manim-web/playback-contract.js";
+import { describeK5Vertex } from "./math-speech.js";
 
 "use strict";
 
@@ -257,11 +258,115 @@ function bindK5Controls() {
   $("#zoom-out").addEventListener("click", () => { state.zoom = Math.max(.55, state.zoom / 1.08); renderK5(); });
   const resetView = () => { state.yaw = -.55; state.pitch = .42; state.zoom = 1; state.selectedFacet = null; renderK5(); };
   $("#reset-view").addEventListener("click", resetView);
+  const speechSynth = "speechSynthesis" in window ? window.speechSynthesis : null;
+  const speechVoiceSelect = $("#speech-voice");
+  const speechGroupStyle = $("#speech-group-style");
+  const speechVerbosity = $("#speech-verbosity");
+  const speechRate = $("#speech-rate");
+  const speechRateValue = $("#speech-rate-value");
+  const speechStatus = $("#speech-status");
+  let availableSpeechVoices = [];
+  let activeSpeechUtterance = null;
+
+  const readSpeechPreference = (name, fallback) => {
+    try { return window.localStorage.getItem("oracle.speech." + name) ?? fallback; }
+    catch { return fallback; }
+  };
+  const saveSpeechPreference = (name, value) => {
+    try { window.localStorage.setItem("oracle.speech." + name, String(value)); }
+    catch { /* Local preferences are optional when storage is unavailable. */ }
+  };
+
+  speechGroupStyle.value = readSpeechPreference("group-style", "groups");
+  speechVerbosity.value = readSpeechPreference("verbosity", "standard");
+  speechRate.value = readSpeechPreference("rate", "1");
+  speechRateValue.value = Number(speechRate.value).toFixed(2) + "×";
+  speechRateValue.textContent = speechRateValue.value;
+
+  function refreshSpeechVoices() {
+    if (!speechSynth) return;
+    const previousVoice = speechVoiceSelect.value || readSpeechPreference("voice", "");
+    availableSpeechVoices = speechSynth.getVoices().slice()
+      .sort((left, right) => (left.lang + left.name).localeCompare(right.lang + right.name));
+    speechVoiceSelect.replaceChildren();
+    const systemOption = document.createElement("option");
+    systemOption.value = "";
+    systemOption.textContent = "System default voice";
+    speechVoiceSelect.append(systemOption);
+    for (const voice of availableSpeechVoices) {
+      const option = document.createElement("option");
+      option.value = voice.voiceURI;
+      option.textContent = voice.name + " (" + voice.lang + ")";
+      speechVoiceSelect.append(option);
+    }
+    speechVoiceSelect.value = availableSpeechVoices.some(voice => voice.voiceURI === previousVoice) ? previousVoice : "";
+    if (availableSpeechVoices.length) saveSpeechPreference("voice", speechVoiceSelect.value);
+  }
+
+  if (!speechSynth || typeof window.SpeechSynthesisUtterance !== "function") {
+    $("#speak-selection").disabled = true;
+    $("#speech-stop").disabled = true;
+    speechVoiceSelect.disabled = true;
+    speechStatus.textContent = "Speech synthesis is not available in this browser.";
+  } else {
+    refreshSpeechVoices();
+    if (typeof speechSynth.addEventListener === "function") speechSynth.addEventListener("voiceschanged", refreshSpeechVoices);
+    else speechSynth.onvoiceschanged = refreshSpeechVoices;
+    speechStatus.textContent = "Playback uses a voice installed on this device. Oracle does not send text to a cloud voice service.";
+  }
+
+  speechVoiceSelect.addEventListener("change", () => saveSpeechPreference("voice", speechVoiceSelect.value));
+  speechGroupStyle.addEventListener("change", () => saveSpeechPreference("group-style", speechGroupStyle.value));
+  speechVerbosity.addEventListener("change", () => saveSpeechPreference("verbosity", speechVerbosity.value));
+  speechRate.addEventListener("input", () => {
+    speechRateValue.value = Number(speechRate.value).toFixed(2) + "×";
+    speechRateValue.textContent = speechRateValue.value;
+    saveSpeechPreference("rate", speechRate.value);
+  });
+  $("#speech-stop").addEventListener("click", () => {
+    if (speechSynth) speechSynth.cancel();
+    activeSpeechUtterance = null;
+    speechStatus.textContent = "Speech stopped.";
+  });
   $("#speak-selection").addEventListener("click", () => {
-    const vertex = state.data.vertices.find(item => item.id === state.selectedVertex);
-    const text = `${vertex.id}. Parenthesization ${vertex.parenthesization}. Loday coordinates ${vertex.loday_coordinates.join(", ")}. Adjacent vertices: ${state.data.edges.filter(edge => edge.source === vertex.id || edge.target === vertex.id).map(edge => edge.source === vertex.id ? edge.target : edge.source).join(", ")}.`;
-    if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
-    else alert("Speech synthesis is not available in this browser.");
+    const vertex = state.data?.vertices.find(item => item.id === state.selectedVertex);
+    if (!vertex || !speechSynth) return;
+    let spokenText;
+    try {
+      spokenText = describeK5Vertex(vertex, state.data.edges, {
+        groupStyle: speechGroupStyle.value,
+        verbosity: speechVerbosity.value,
+      });
+    } catch (error) {
+      speechStatus.textContent = "Unable to prepare this vertex for speech: " + error.message;
+      return;
+    }
+    speechSynth.cancel();
+    activeSpeechUtterance = null;
+    const utterance = new window.SpeechSynthesisUtterance(spokenText);
+    const chosenVoice = availableSpeechVoices.find(voice => voice.voiceURI === speechVoiceSelect.value);
+    if (chosenVoice) {
+      utterance.voice = chosenVoice;
+      utterance.lang = chosenVoice.lang;
+    } else {
+      utterance.lang = navigator.language || "en";
+    }
+    utterance.rate = Number(speechRate.value) || 1;
+    activeSpeechUtterance = utterance;
+    utterance.onend = () => {
+      if (activeSpeechUtterance === utterance) {
+        activeSpeechUtterance = null;
+        speechStatus.textContent = "Finished reading vertex " + vertex.id + ".";
+      }
+    };
+    utterance.onerror = event => {
+      if (activeSpeechUtterance === utterance) {
+        activeSpeechUtterance = null;
+        speechStatus.textContent = "Speech playback error: " + event.error + ".";
+      }
+    };
+    speechStatus.textContent = "Reading vertex " + vertex.id + " with explicit grouping cues.";
+    speechSynth.speak(utterance);
   });
   const stage = $("#k5-stage");
   stage.addEventListener("keydown", event => {

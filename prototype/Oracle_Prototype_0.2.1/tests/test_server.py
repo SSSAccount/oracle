@@ -80,6 +80,24 @@ class OracleServerTests(unittest.TestCase):
         self.assertTrue(result["comparison"]["passed"])
         self.assertEqual(result["diagram"]["commutativity"], "not-checked")
 
+    def test_canonical_ir_endpoint_returns_typed_graph_and_validation(self):
+        source = (Path(__file__).resolve().parents[1] / "fixtures" / "D-02.tex").read_text(encoding="utf-8")
+        request = Request(self.base + "/api/diagram/ir", data=json.dumps({"source": source, "fixture_id": "D-02"}).encode(), headers={"Content-Type": "application/json"}, method="POST")
+        with urlopen(request, timeout=3) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        self.assertTrue(result["validation"]["passed"])
+        self.assertTrue(result["comparison"]["passed"])
+        self.assertEqual(result["ir"]["ir_version"], "1.0.0-draft.1")
+        self.assertEqual(result["ir"]["semantics"]["status"], "not-evaluated")
+        self.assertEqual(result["ir"]["semantics"]["commutativity"], "not-checked")
+        self.assertFalse(result["ir"]["path_catalogue"]["complete"])
+
+    def test_canonical_ir_route_rejects_invalid_source(self):
+        request = Request(self.base + "/api/diagram/ir", data=json.dumps({"source": "not a tikzcd"}).encode(), headers={"Content-Type": "application/json"}, method="POST")
+        with self.assertRaises(HTTPError) as caught:
+            urlopen(request, timeout=3)
+        self.assertEqual(caught.exception.code, 422)
+
     def test_invalid_source_returns_422(self) -> None:
         request = Request(self.base + "/api/diagram", data=json.dumps({"source": "not a tikzcd"}).encode(), headers={"Content-Type": "application/json"}, method="POST")
         with self.assertRaises(HTTPError) as caught:

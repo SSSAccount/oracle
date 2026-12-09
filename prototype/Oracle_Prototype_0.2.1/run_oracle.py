@@ -14,6 +14,7 @@ import webbrowser
 from oracle import __version__
 from oracle.k5 import validate_k5
 from oracle.tikzcd import ParseError, compare_structure, load_expected_fixture, parse_tikzcd
+from oracle.ir import build_canonical_ir, validate_canonical_ir
 
 ROOT = Path(__file__).resolve().parent
 FIXTURES = ROOT / "fixtures"
@@ -66,7 +67,8 @@ class OracleHandler(BaseHTTPRequestHandler):
         self._serve_static(path)
 
     def do_POST(self) -> None:
-        if urlparse(self.path).path != "/api/diagram":
+        route = urlparse(self.path).path
+        if route not in {"/api/diagram", "/api/diagram/ir"}:
             self._json(404, {"error": "Route not found"})
             return
         try:
@@ -100,6 +102,15 @@ class OracleHandler(BaseHTTPRequestHandler):
                 return
             problems = compare_structure(parsed, expected)
             comparison = {"fixture_id": fixture_id, "passed": not problems, "problems": problems}
+        if route == "/api/diagram/ir":
+            try:
+                ir = build_canonical_ir(parsed, payload["source"])
+                issues = validate_canonical_ir(ir, source=payload["source"])
+            except (TypeError, ValueError) as exc:
+                self._json(500, {"error": f"Canonical IR construction failed: {exc}"})
+                return
+            self._json(200, {"ir": ir, "validation": {"passed": not issues, "issues": issues}, "comparison": comparison})
+            return
         self._json(200, {"diagram": parsed, "comparison": comparison})
 
     def _serve_static(self, request_path: str) -> None:

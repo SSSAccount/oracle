@@ -101,6 +101,16 @@ class TikzCdFixtureTests(unittest.TestCase):
         self.assertEqual([(node["row"], node["col"]) for node in parsed["nodes"]], [(0, 0), (0, 1), (1, 0), (1, 1)])
         self.assertEqual([node["label"] for node in parsed["nodes"]], ["A", None, None, "B"])
 
+    def test_whitespace_only_cell_has_zero_length_source_span(self) -> None:
+        source = r"\begin{tikzcd} A &   \\ B & C \end{tikzcd}"
+        parsed = parse_tikzcd(source)
+        empty = parsed["nodes"][1]
+        start, end = empty["source_span"]
+        self.assertIsNone(empty["label"])
+        self.assertEqual(start, end)
+        self.assertEqual(source[start:end], "")
+        self.assertEqual(empty["source_location"]["column"], start - source.rfind("\n", 0, start))
+
     def test_whitespace_around_arrow_parts_is_accepted(self) -> None:
         parsed = parse_tikzcd(r'\begin{tikzcd} A \arrow  [ "f" ]  {r} & B \end{tikzcd}')
         self.assertEqual(len(parsed["edges"]), 1)

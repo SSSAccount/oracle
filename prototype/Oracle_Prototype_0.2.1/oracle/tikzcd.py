@@ -332,7 +332,7 @@ def parse_tikzcd(source: str) -> dict[str, Any]:
                 "label": label,
                 "row": row_index,
                 "col": col_index,
-                "source_span": [label_start, cell_start + trailing],
+                "source_span": [label_start, cell_start + max(leading, trailing)],
                 "source_location": _location(source, label_start),
             }
             nodes.append(node)

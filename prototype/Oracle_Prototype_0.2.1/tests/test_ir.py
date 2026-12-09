@@ -1,0 +1,86 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+import unittest
+from oracle.ir import build_canonical_ir, parse_tikzcd_to_ir, validate_canonical_ir
+from oracle.tikzcd import parse_tikzcd, compare_structure
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "fixtures"
+
+class CanonicalIRTests(unittest.TestCase):
+    def build_fixture(self, fixture_id: str) -> tuple[dict, str]:
+        source = (FIXTURES / f"{fixture_id}.tex").read_text(encoding="utf-8")
+        parsed = parse_tikzcd(source)
+        expected = json.loads((FIXTURES / f"{fixture_id}.json").read_text(encoding="utf-8"))
+        self.assertEqual(compare_structure(parsed, expected), [])
+        return build_canonical_ir(parsed, source), source
+
+    def test_d01_typed_records_and_labels(self):
+        ir, source = self.build_fixture("D-01")
+        self.assertEqual(ir["ir_version"], "1.0.0-draft.1")
+        self.assertEqual(len(ir["objects"]), 4)
+        self.assertEqual(len(ir["arrows"]), 4)
+        self.assertEqual(ir["objects"][0]["label"], r"X \cap Y")
+        self.assertEqual(validate_canonical_ir(ir, source), [])
+
+    def test_d02_two_paths_remain_distinct_and_unevaluated(self):
+        ir, source = self.build_fixture("D-02")
+        paths = [item for item in ir["paths"] if item["kind"] == "arrow-following"]
+        self.assertEqual(len(paths), 2)
+        self.assertEqual(paths[0]["object_ids"][-1], paths[1]["object_ids"][-1])
+        self.assertNotEqual(paths[0]["arrow_ids"], paths[1]["arrow_ids"])
+        self.assertEqual(ir["semantics"]["commutativity"], "not-checked")
+        self.assertEqual(validate_canonical_ir(ir, source), [])
+
+    def test_unicode_source_offsets_are_codepoints_and_half_open(self):
+        source = r'\begin{tikzcd} λ \arrow["f"]{r} & B \end{tikzcd}'
+        ir = parse_tikzcd_to_ir(source)
+        self.assertEqual(ir["provenance_policy"]["offset_unit"], "unicode-code-point")
+        self.assertEqual(ir["provenance_policy"]["span_convention"], "half-open")
+        self.assertEqual(ir["objects"][0]["label"], "λ")
+        span = ir["objects"][0]["provenance"]["span"]
+        self.assertEqual(source[span["start"]:span["end"]], "λ")
+
+    def test_empty_whitespace_cell_has_valid_zero_length_provenance(self):
+        source = r'\begin{tikzcd} A &   \\ B & C \end{tikzcd}'
+        ir = parse_tikzcd_to_ir(source)
+        empty = ir["objects"][1]
+        self.assertIsNone(empty["label"])
+        span = empty["provenance"]["span"]
+        self.assertEqual(span["start"], span["end"])
+        self.assertEqual(empty["provenance"]["location"]["column"], span["start"] - source.rfind("\n", 0, span["start"]))
+
+    def test_parallel_arrows_remain_distinct(self):
+        source = r'\begin{tikzcd} A \arrow["f"]{r} \arrow["g"]{r} & B \end{tikzcd}'
+        ir = parse_tikzcd_to_ir(source)
+        self.assertEqual([edge["id"] for edge in ir["arrows"]], ["e1", "e2"])
+        self.assertEqual([edge["label"] for edge in ir["arrows"]], ["f", "g"])
+
+    def test_path_catalogue_does_not_claim_completeness(self):
+        ir, _ = self.build_fixture("D-02")
+        self.assertFalse(ir["path_catalogue"]["complete"])
+        self.assertIn("terminal paths only", ir["path_catalogue"]["enumeration"])
+
+    def test_domain_validator_rejects_dangling_endpoint(self):
+        ir, source = self.build_fixture("D-02")
+        ir["arrows"][0]["target_object_id"] = "missing"
+        self.assertTrue(any("unknown endpoint" in issue for issue in validate_canonical_ir(ir, source)))
+
+    def test_domain_validator_rejects_non_composable_path(self):
+        ir, source = self.build_fixture("D-02")
+        ir["paths"][1]["arrow_ids"] = ["e1", "e4"]
+        self.assertTrue(any("not composable" in issue for issue in validate_canonical_ir(ir, source)))
+
+    def test_domain_validator_protects_semantic_boundary(self):
+        ir, source = self.build_fixture("D-02")
+        ir["semantics"]["commutativity"] = "verified"
+        self.assertTrue(any("commutativity status" in issue for issue in validate_canonical_ir(ir, source)))
+
+    def test_schema_is_json_schema_2020_12(self):
+        schema = json.loads((ROOT / "schemas" / "oracle-ir-1.0.0-draft.1.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
+        self.assertEqual(schema["properties"]["ir_version"]["const"], "1.0.0-draft.1")
+
+if __name__ == "__main__":
+    unittest.main()

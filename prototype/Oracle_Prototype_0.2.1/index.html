@@ -107,6 +107,32 @@
 </div>
 <div class="inspector-actions">
 <button class="outline-button" id="speak-selection" type="button">READ SELECTION ALOUD <span>↗</span></button>
+<details class="speech-settings">
+  <summary>VOICE AND SPEECH SETTINGS</summary>
+  <div class="speech-settings-grid">
+    <label for="speech-voice">Device voice
+      <select id="speech-voice"><option value="">System default voice</option></select>
+    </label>
+    <label for="speech-group-style">Grouping language
+      <select id="speech-group-style">
+        <option value="groups">Describe each group</option>
+        <option value="brackets">Speak every parenthesis</option>
+      </select>
+    </label>
+    <label for="speech-verbosity">Speech detail
+      <select id="speech-verbosity">
+        <option value="concise">Concise</option>
+        <option value="standard">Standard</option>
+        <option value="detailed">Detailed</option>
+      </select>
+    </label>
+    <label for="speech-rate">Speech rate <output id="speech-rate-value" for="speech-rate">1.00×</output>
+      <input id="speech-rate" type="range" min="0.75" max="1.25" step="0.05" value="1"/>
+    </label>
+    <button class="outline-button speech-stop" id="speech-stop" type="button">STOP SPEECH</button>
+  </div>
+</details>
+<p class="speech-status" id="speech-status" aria-live="polite">Voice playback uses a voice installed on this device.</p>
 </div>
 </div>
 </aside></div><details class="structure-details" data-topic-content="k5"><summary>OPEN STRUCTURAL DATA · VERTICES, EDGES AND FACETS</summary><div class="index-block"><div class="index-heading"><span>VERTEX INDEX</span><span>SELECT A VERTEX</span></div><div aria-label="K5 vertex index" class="vertex-index" id="vertex-index"></div></div><div class="lower-grid">

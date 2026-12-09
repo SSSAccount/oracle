@@ -1005,3 +1005,15 @@ code { color: #e3bdcc; }
   .lesson-reading-takeaway p { font-size: 14px; }
   .lesson-expression { font-size: 18px; }
 }
+
+
+/* Phase 2: local mathematical speech settings */
+.speech-settings { margin-top: 14px; border-top: 1px solid var(--pink-24); padding-top: 12px; }
+.speech-settings summary { color: var(--pink); cursor: pointer; font: 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .1em; }
+.speech-settings-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+.speech-settings-grid label { display: grid; gap: 5px; color: var(--pink-76); font-size: 11px; line-height: 1.45; }
+.speech-settings-grid select { width: 100%; min-height: 34px; padding: 6px 8px; color: var(--white); background: #09090d; border: 1px solid var(--pink-24); border-radius: 2px; font-size: 12px; }
+.speech-settings-grid output { float: right; color: var(--white); font-variant-numeric: tabular-nums; }
+.speech-settings-grid input[type="range"] { width: 100%; accent-color: var(--pink); }
+.speech-settings-grid button:disabled, .speech-settings-grid select:disabled { opacity: .45; cursor: not-allowed; }
+.speech-status { margin: 9px 0 0; color: var(--pink-58); font-size: 11px; line-height: 1.5; }
