@@ -119,7 +119,9 @@ class CanonicalIRTests(unittest.TestCase):
         self.assertIn("source must be a string", issues)
 
     def test_validator_rejects_provenance_location_not_matching_source_offset(self):
-        source = "\\\\begin{tikzcd}\\n  λ \\\\arrow[\"f\"]{r} & B\\n\\\\end{tikzcd}"
+        source = r"""\begin{tikzcd}
+  λ \arrow["f"]{r} & B
+\end{tikzcd}"""
         ir = parse_tikzcd_to_ir(source)
         self.assertEqual(ir["arrows"][0]["provenance"]["location"]["line"], 2)
         ir["arrows"][0]["provenance"]["location"]["column"] += 1
