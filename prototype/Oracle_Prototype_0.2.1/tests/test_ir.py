@@ -157,5 +157,28 @@ class CanonicalIRTests(unittest.TestCase):
         issues = validate_canonical_ir(ir, source)
         self.assertIn("source grammar id must be oracle.tikzcd.bounded", issues)
 
+    def test_validator_rejects_invalid_arrow_style_direction_and_label_placement(self):
+        for field, value, message in (
+            ("style", "dashed", "style must be plain or hook"),
+            ("direction", "diagonal", "direction must be r, l, d or u"),
+            ("label_placement", "floating", "label_placement must be default or swapped"),
+        ):
+            with self.subTest(field=field):
+                ir, source = self.build_fixture("D-02")
+                ir["arrows"][0][field] = value
+                self.assertIn(message, validate_canonical_ir(ir, source))
+
+    def test_validator_rejects_arrow_direction_that_disagrees_with_grid_positions(self):
+        ir, source = self.build_fixture("D-02")
+        ir["arrows"][0]["target_object_id"] = "n2"
+        issues = validate_canonical_ir(ir, source)
+        self.assertIn("arrow e1 direction does not match endpoint grid positions", issues)
+
+    def test_validator_rejects_duplicate_object_grid_positions(self):
+        ir, source = self.build_fixture("D-02")
+        ir["objects"][1]["grid_position"]["column"] = 0
+        issues = validate_canonical_ir(ir, source)
+        self.assertIn("object grid positions must be unique", issues)
+
 if __name__ == "__main__":
     unittest.main()
