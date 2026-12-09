@@ -12,7 +12,7 @@ math-speech.js parses only the five-input K5 fully parenthesized binary-product 
 - Describe groups: announce every group, its first and second factor, and where it ends.
 - Speak brackets: announce every opening and closing parenthesis.
 - Verbosity: concise, standard or detailed. Detailed mode also includes Loday coordinates and one-rotation neighbours.
-- Voice and rate: choose a local browser/OS voice and adjust its rate. No voice is uploaded, downloaded or synthesized remotely by Oracle.
+- Voice and rate: choose only voices whose browser metadata reports localService=true and adjust their rate. Voices reported as network-backed are excluded; if no local voice is exposed, playback remains disabled rather than falling back to a network voice.
 
 Atoms are named as “the letter A” through “the letter E” rather than concatenated, to avoid an ambiguity such as “de”.
 

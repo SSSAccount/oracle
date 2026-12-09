@@ -39,7 +39,7 @@ Decision: explicit group narration or literal spoken parentheses.
 Reason: both preserve nesting; listener preferences must be tested rather than assumed.
 
 ## D-VOICE-03 - Separate voice from math
-Decision: list device voices, allow rate and verbosity, fall back to system default, store small preferences in local browser storage.
+Decision: list only device voices marked localService=true, allow rate and verbosity, disable playback if no local voice is exposed, and store small preferences in local browser storage.
 Reason: timbre and mathematical structure are independent user choices.
 
 ## Self-audits
@@ -49,3 +49,8 @@ Reason: timbre and mathematical structure are independent user choices.
 - Privacy: no cloud TTS, AI runtime, telemetry, accounts, or remote processing.
 - Validation: schema and domain tests plus focused server tests were added. Automated checks do not establish speech intelligibility or BLV usability.
 - Deferred: browser/device listening and blind/low-vision learner evaluation remain outstanding. IR remains a review draft.
+
+
+## D-VOICE-04 - Local-service enforcement (post-commit audit)
+Decision: filter the browser voice list to localService === true and refuse playback when no such voice is exposed.
+Reason: some browser speech engines expose network-backed voices. The earlier selector included all returned voices and therefore could not guarantee the local-only boundary. The stricter filter trades availability for privacy and offline operation.

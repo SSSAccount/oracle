@@ -286,12 +286,12 @@ function bindK5Controls() {
   function refreshSpeechVoices() {
     if (!speechSynth) return;
     const previousVoice = speechVoiceSelect.value || readSpeechPreference("voice", "");
-    availableSpeechVoices = speechSynth.getVoices().slice()
+    availableSpeechVoices = speechSynth.getVoices().filter(voice => voice.localService === true).slice()
       .sort((left, right) => (left.lang + left.name).localeCompare(right.lang + right.name));
     speechVoiceSelect.replaceChildren();
     const systemOption = document.createElement("option");
     systemOption.value = "";
-    systemOption.textContent = "System default voice";
+    systemOption.textContent = "Use first available local voice";
     speechVoiceSelect.append(systemOption);
     for (const voice of availableSpeechVoices) {
       const option = document.createElement("option");
@@ -300,7 +300,18 @@ function bindK5Controls() {
       speechVoiceSelect.append(option);
     }
     speechVoiceSelect.value = availableSpeechVoices.some(voice => voice.voiceURI === previousVoice) ? previousVoice : "";
-    if (availableSpeechVoices.length) saveSpeechPreference("voice", speechVoiceSelect.value);
+    if (availableSpeechVoices.length) {
+      saveSpeechPreference("voice", speechVoiceSelect.value);
+      $("#speak-selection").disabled = false;
+      $("#speech-stop").disabled = false;
+      speechVoiceSelect.disabled = false;
+      speechStatus.textContent = "Only voices marked as local by this browser are available.";
+    } else {
+      $("#speak-selection").disabled = true;
+      $("#speech-stop").disabled = true;
+      speechVoiceSelect.disabled = true;
+      speechStatus.textContent = "No local device voice is available. Install a local operating-system voice to use spoken output; network voices are intentionally excluded.";
+    }
   }
 
   if (!speechSynth || typeof window.SpeechSynthesisUtterance !== "function") {
@@ -341,16 +352,18 @@ function bindK5Controls() {
       speechStatus.textContent = "Unable to prepare this vertex for speech: " + error.message;
       return;
     }
+    const chosenVoice = availableSpeechVoices.find(voice => voice.voiceURI === speechVoiceSelect.value)
+      || availableSpeechVoices.find(voice => voice.default)
+      || availableSpeechVoices[0];
+    if (!chosenVoice || chosenVoice.localService !== true) {
+      speechStatus.textContent = "No verified local voice is available. Speech was not sent to a network voice.";
+      return;
+    }
     speechSynth.cancel();
     activeSpeechUtterance = null;
     const utterance = new window.SpeechSynthesisUtterance(spokenText);
-    const chosenVoice = availableSpeechVoices.find(voice => voice.voiceURI === speechVoiceSelect.value);
-    if (chosenVoice) {
-      utterance.voice = chosenVoice;
-      utterance.lang = chosenVoice.lang;
-    } else {
-      utterance.lang = navigator.language || "en";
-    }
+    utterance.voice = chosenVoice;
+    utterance.lang = chosenVoice.lang;
     utterance.rate = Number(speechRate.value) || 1;
     activeSpeechUtterance = utterance;
     utterance.onend = () => {
