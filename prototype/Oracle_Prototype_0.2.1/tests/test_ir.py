@@ -40,7 +40,9 @@ class CanonicalIRTests(unittest.TestCase):
         self.assertEqual(ir["provenance_policy"]["span_convention"], "half-open")
         self.assertEqual(ir["objects"][0]["label"], "λ")
         span = ir["objects"][0]["provenance"]["span"]
-        self.assertEqual(source[span["start"]:span["end"]], "λ")
+        cell_source = source[span["start"]:span["end"]]
+        self.assertTrue(cell_source.startswith("λ"))
+        self.assertIn(r'\arrow["f"]{r}', cell_source)
 
     def test_empty_whitespace_cell_has_valid_zero_length_provenance(self):
         source = r'\begin{tikzcd} A &   \\ B & C \end{tikzcd}'
